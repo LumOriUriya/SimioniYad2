@@ -4,89 +4,100 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
+  <script>
+    // language + direction before paint (same order as i18n.js: ?lang → saved → English)
+    (function () { var ok = ["en", "he", "ru", "ar"], q = new URLSearchParams(location.search).get("lang"), s = null;
+      try { s = localStorage.getItem("siteLang"); } catch (e) {}
+      var l = ok.indexOf(q) > -1 ? q : ok.indexOf(s) > -1 ? s : "en";
+      document.documentElement.lang = l; document.documentElement.dir = (l === "he" || l === "ar") ? "rtl" : "ltr"; })();
+  </script>
   <title>SIMIONI · Second-hand boutique</title>
   <meta name="description" content="Pre-loved designer clothing, leather jackets and vintage pieces. Every item is one of a kind." />
   <link rel="stylesheet" href="fonts/site.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
 
   <header class="top">
-    <a class="logo" href="./"><span class="logo-name" data-b="name">SIMIONI</span><span class="logo-sub" data-b="tagline">Second-hand boutique</span></a>
-    <nav aria-label="Main">
-      <a href="#shop">Shop</a>
-      <a href="#how">How it works</a>
-      <a href="#visit">Visit us</a>
+    <a class="logo" href="./"><span class="logo-name" data-b="name" lang="en" dir="ltr">SIMIONI</span><span class="logo-sub" data-t="tagline">Second-hand boutique</span></a>
+    <nav data-ta="aria-label:nav_label" aria-label="Main">
+      <a href="#shop" data-t="nav_shop">Shop</a>
+      <a href="#how" data-t="nav_how">How it works</a>
+      <a href="#visit" data-t="nav_visit">Visit us</a>
     </nav>
-    <a class="signin" href="admin.html">Sign in</a>
+    <div class="tools">
+      <label class="sr" for="langSel" data-t="lang_label">Language</label>
+      <select id="langSel" class="lang"></select>
+      <a class="signin" href="admin.html" data-t="signin">Sign in</a>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-text">
-        <p class="kicker">Pre-loved · One of a kind</p>
-        <h1 id="heroTitle">Beautiful pieces, ready for their next story.</h1>
-        <p class="lead">Designer leather, quality denim and vintage finds. Each piece is checked by hand, and there is only one of each.</p>
-        <a class="btn" href="#shop">Browse the collection</a>
+        <p class="kicker" data-t="kicker">Pre-loved · One of a kind</p>
+        <h1 id="heroTitle" data-t="h1">Beautiful pieces, ready for their next story.</h1>
+        <p class="lead" data-t="lead"></p>
+        <a class="btn" href="#shop" data-t="cta">Browse the collection</a>
       </div>
       <div class="hero-art" id="heroArt" aria-hidden="true"></div>
     </section>
 
     <section class="shop" id="shop" aria-labelledby="shopTitle">
       <div class="shop-head">
-        <h2 id="shopTitle">The collection</h2>
+        <h2 id="shopTitle" data-t="shop_title">The collection</h2>
         <p class="count" id="count" role="status"></p>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="filters" id="filters" role="group" data-ta="aria-label:filter_label" aria-label="Filter by category"></div>
       <ul class="grid" id="grid"></ul>
-      <p class="vat">Prices include VAT.</p>
+      <p class="vat" data-t="vat">Prices include VAT.</p>
     </section>
 
     <section class="how" id="how" aria-labelledby="howTitle">
-      <h2 id="howTitle">How it works</h2>
+      <h2 id="howTitle" data-t="how_title">How it works</h2>
       <ol class="steps">
-        <li><span class="num" aria-hidden="true">01</span><h3>Find your piece</h3><p>Every item is photographed as it is. Size, condition and price are on each card.</p></li>
-        <li><span class="num" aria-hidden="true">02</span><h3>Message us</h3><p>Tap "Ask about this item" and we will get back to you to reserve it.</p></li>
-        <li><span class="num" aria-hidden="true">03</span><h3>Try it on</h3><p>Come to the shop to try it on and take it home, or ask us about delivery.</p></li>
+        <li><span class="num" aria-hidden="true">01</span><h3 data-t="s1_t"></h3><p data-t="s1_p"></p></li>
+        <li><span class="num" aria-hidden="true">02</span><h3 data-t="s2_t"></h3><p data-t="s2_p"></p></li>
+        <li><span class="num" aria-hidden="true">03</span><h3 data-t="s3_t"></h3><p data-t="s3_p"></p></li>
       </ol>
     </section>
 
     <section class="visit" id="visit" aria-labelledby="visitTitle">
       <div>
-        <h2 id="visitTitle">Visit the shop</h2>
-        <p class="addr" data-b="address"></p>
+        <h2 id="visitTitle" data-t="visit_title">Visit the shop</h2>
+        <p class="addr" data-b="address" dir="auto"></p>
         <dl class="hours" id="hours"></dl>
       </div>
       <div class="visit-actions">
         <a class="btn" id="contactBtn" href="#">Contact us</a>
-        <a class="link" id="mapBtn" href="#" target="_blank" rel="noopener">Directions <span class="sr">(opens in a new tab)</span></a>
+        <a class="link" id="mapBtn" href="#" target="_blank" rel="noopener"><span data-t="directions">Directions</span> <span class="sr" data-t="new_tab"></span></a>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <p class="logo-name" data-b="name">SIMIONI</p>
-    <p>Prices include VAT. Items are pre-owned and sold as described.</p>
-    <p><a href="accessibility.html">Accessibility statement</a> · <a href="admin.html">Shop admin</a></p>
-    <p class="small">© <span id="year"></span> <span data-b="name"></span></p>
+    <p class="logo-name" data-b="name" lang="en" dir="ltr">SIMIONI</p>
+    <p data-t="foot_note"></p>
+    <p><a href="accessibility.html" data-t="a11y_link">Accessibility statement</a> · <a href="admin.html" data-t="admin_link">Shop admin</a></p>
+    <p class="small">© <span id="year"></span> <span data-b="name" lang="en" dir="ltr"></span></p>
   </footer>
 
   <dialog class="item" id="itemDlg" aria-labelledby="itemName">
-    <button class="close" id="itemClose" type="button" aria-label="Close">×</button>
+    <button class="close" id="itemClose" type="button" data-ta="aria-label:close" aria-label="Close">×</button>
     <div class="item-grid">
       <div class="gallery">
         <img id="itemImg" alt="" />
-        <div class="thumbs" id="thumbs" role="group" aria-label="Photos"></div>
+        <div class="thumbs" id="thumbs" role="group" data-ta="aria-label:photos" aria-label="Photos"></div>
       </div>
       <div class="item-info">
-        <p class="kicker" id="itemBrand"></p>
+        <p class="kicker" id="itemBrand" lang="en" dir="ltr"></p>
         <h2 id="itemName"></h2>
         <p class="price" id="itemPrice"></p>
         <dl class="specs" id="itemSpecs"></dl>
         <p class="desc" id="itemDesc"></p>
-        <a class="btn" id="askBtn" href="#" target="_blank" rel="noopener">Ask about this item</a>
-        <p class="note">One piece only. Prices include VAT.</p>
+        <a class="btn" id="askBtn" href="#" target="_blank" rel="noopener"></a>
+        <p class="note" data-t="one_piece"></p>
       </div>
     </div>
   </dialog>
@@ -94,6 +105,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="data.js"></script>
   <script src="brand.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

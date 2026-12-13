@@ -13,7 +13,7 @@ a { color: inherit; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; margin: 0; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 5px #fff; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 100; }
+.skip { position: absolute; inset-inline-start: 1rem; top: -4rem; background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 100; }
 .skip:focus { top: 1rem; }
 main:focus { outline: none; }
 
@@ -28,10 +28,13 @@ main:focus { outline: none; }
 .logo-name { font: 500 1.5rem var(--serif); letter-spacing: .32em; margin: 0; }
 .logo-sub { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .35rem; }
 .top nav { display: flex; gap: 1.8rem; margin-inline-start: auto; }
+.tools { display: flex; align-items: center; gap: .8rem; }
+.lang { background: transparent; border: 1px solid var(--line); color: var(--ink); font: 400 .88rem var(--sans); padding: .42rem .5rem; }
 .top nav a, .signin { text-decoration: none; font-size: .9rem; }
 .top nav a:hover, .signin:hover { text-decoration: underline; text-underline-offset: .35em; }
 .signin { border: 1px solid var(--ink); padding: .45rem 1rem; }
-@media (max-width: 760px) { .top nav { display: none; } .signin { margin-inline-start: auto; } }
+@media (max-width: 760px) { .top nav { display: none; } .tools { margin-inline-start: auto; } .top { gap: .8rem; } }
+@media (max-width: 380px) { .logo-name { font-size: 1.2rem; letter-spacing: .22em; } .logo-sub { display: none; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: clamp(2.5rem, 7vw, 6rem) var(--pad); }
@@ -65,7 +68,7 @@ main:focus { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
 .card .meta { color: var(--muted); font-size: .9rem; margin: .3rem 0 0; min-height: 1.4em; }
 .card .price { font-weight: 500; margin: .35rem 0 0; }
-.badge { position: absolute; top: .8rem; left: .8rem; background: #fff; color: var(--ink); font: 500 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: .3rem .6rem; }
+.badge { position: absolute; top: .8rem; inset-inline-start: .8rem; background: #fff; color: var(--ink); font: 500 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: .3rem .6rem; }
 .badge.sold { background: var(--sold); color: #fff; }
 .is-sold .ph img { opacity: .55; }
 .empty { color: var(--muted); }
@@ -98,7 +101,7 @@ main:focus { outline: none; }
 /* item dialog */
 .item { border: 0; padding: 0; width: min(1000px, 94vw); max-height: 92vh; background: var(--bg); color: var(--ink); }
 .item::backdrop { background: rgba(20, 18, 15, .55); }
-.close { position: absolute; top: .6rem; right: .8rem; z-index: 2; background: #fff; border: 1px solid var(--line); width: 2.6rem; height: 2.6rem; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.close { position: absolute; top: .6rem; inset-inline-end: .8rem; z-index: 2; background: #fff; border: 1px solid var(--line); width: 2.6rem; height: 2.6rem; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--ink); }
 .item-grid { display: grid; grid-template-columns: 1.1fr 1fr; }
 .gallery { background: var(--tile); }
 .gallery > img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; }
@@ -115,3 +118,15 @@ main:focus { outline: none; }
 .desc { white-space: pre-line; margin: 0 0 1.8rem; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 1rem; }
 @media (max-width: 760px) { .item-grid { grid-template-columns: 1fr; } .item { max-height: 96vh; overflow-y: auto; } }
+
+/* languages: Hebrew = Heebo + Frank Ruhl Libre, Russian = Montserrat + Cormorant (Cyrillic), Arabic = Noto Sans Arabic.
+   The Latin logo, brand names and sizes keep the Latin fonts (lang="en"). Arabic is never letter-spaced (it breaks the joins). */
+html[lang="he"] { --serif: "Frank Ruhl Libre", "Cormorant Garamond", serif; --sans: "Heebo", system-ui, sans-serif; }
+html[lang="ru"] { --sans: "Montserrat", system-ui, sans-serif; }
+html[lang="ar"] { --serif: "Noto Sans Arabic", system-ui, sans-serif; --sans: "Noto Sans Arabic", system-ui, sans-serif; }
+html[lang="ar"] :not([lang="en"]):not([lang="en"] *) { letter-spacing: 0 !important; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-weight: 500; line-height: 1.35; }
+html[lang="he"] h1 { font-weight: 400; }
+body .card .brand, body #itemBrand { font-family: "Heebo", system-ui, sans-serif; }
+body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
+[dir="rtl"] .hero-art .h0 { left: auto; right: 0; } [dir="rtl"] .hero-art .h1 { right: auto; left: 0; } [dir="rtl"] .hero-art .h2 { right: auto; left: 6%; }
