@@ -5,33 +5,29 @@ import sys, json, os
 sys.path.insert(0, "tools")
 from catalog import ITEMS
 from PIL import Image, ImageFilter
-CLEAN = set("g9_2 g9_5 g9_6 g10_1 g10_5 g11_1 g11_2 g11_3 g11_5 g12_2 g12_3 g12_4 g12_5 g12_6 g14_3 g14_4 g14_5 g14_6 g15_1 g15_3 g16_1 g16_3 g16_4 g16_5 g17_1 g17_2 g17_3 g17_4 g17_6 g18_2 g18_3 g20_5 g20_6".split())
-FACE_TOP = {"g18_5": 22, "g18_6": 18, "g19_1": 26, "g19_2": 72, "g19_3": 38}
+# Full-size sources (content/prep, from content/orig). RAW = keys where the cutout faded the item: the shop's photo is used as is.
+RAW = set(open("tools/raw-keys.txt").read().split()) if os.path.exists("tools/raw-keys.txt") else set()
 
-def raw(t):
-    im = Image.open(f"content/grid/tiles/{t}.png").convert("RGB")
-    top = FACE_TOP.get(t, 0)
-    im = im.crop((0, top, im.width, im.height))
+def raw(k):
+    im = Image.open(f"content/prep/{k}.jpg").convert("RGB")
     w = min(im.width, round(im.height * 0.8)); h = min(im.height, round(w / 0.8))
-    x = (im.width - w) // 2; y = (im.height - h) // 2 if not top else 0
-    im = im.crop((x, y, x + w, y + h)).resize((640, 800), Image.LANCZOS)
-    return im.filter(ImageFilter.UnsharpMask(1.2, 60, 2))
+    x = (im.width - w) // 2; y = (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
 
 for it in ITEMS:
-    if "tiles" not in it: continue
+    n = len(it["tiles"]) if "tiles" in it else len(it["imgs"])
     it["imgs"] = []
-    for n, t in enumerate(it["tiles"], 1):
-        dst = f"img/products/{it['id']}-{n}.webp"
-        if t in CLEAN: Image.open(f"content/clean2/{t}.webp").save(dst, "WEBP", quality=90)
-        else: raw(t).save(dst, "WEBP", quality=90)
-        it["imgs"].append(f"{it['id']}-{n}")
+    for i in range(1, n + 1):
+        k = f"{it['id']}-{i}"; dst = f"img/products/{k}.webp"
+        (raw(k) if k in RAW else Image.open(f"content/clean3/{k}.webp")).save(dst, "WEBP", quality=88)
+        it["imgs"].append(k)
 
 js = lambda v: json.dumps(v, ensure_ascii=False)
 prods = []
 for k, it in enumerate(sorted(ITEMS, key=lambda i: bool(i.get("face"))), 1):
     prods.append("  { id: %d, sort: %d, category: %s, brand: %s, name: %s,\n    size: %s, condition: %s, price: %s, status: \"available\",\n    desc: %s,\n    images: %s },"
       % (it["id"], k, js(it["cat"]), js(it["brand"]), js(it["en"][0]), js(it["size"]), js(it["cond"]),
-         "null" if it["price"] is None else it["price"], js(it["en"][1]), js([f"img/products/{i}.webp" for i in it["imgs"]])))
+         "null" if it["price"] is None else it["price"], js(it["en"][1]), js([f"img/products/{i}.webp?v=2" for i in it["imgs"]])))
 tr = []
 for L in ("he", "ru", "ar"):
     tr.append(f"  {L}: {{\n" + "\n".join(f"    {it['id']}: {js(list(it[L]))}," for it in ITEMS) + "\n  },")
@@ -46,7 +42,7 @@ open("data.js", "w", encoding="utf-8", newline="\n").write(
 q = lambda s: "$q$" + s + "$q$"
 rows = []
 for k, it in enumerate(sorted(ITEMS, key=lambda i: bool(i.get("face"))), 1):
-    imgs = "array[" + ",".join(q(f"https://lumoriuriya.github.io/SimioniYad2/img/products/{i}.webp") for i in it["imgs"]) + "]::text[]"
+    imgs = "array[" + ",".join(q(f"https://lumoriuriya.github.io/SimioniYad2/img/products/{i}.webp?v=2") for i in it["imgs"]) + "]::text[]"
     rows.append("(" + ", ".join([q(it["en"][0]), q(it["brand"]), q(it["cat"]), q(it["size"]), q(it["cond"]),
         "null" if it["price"] is None else str(it["price"]), q(it["en"][1]), imgs, str(k),
         q(it["he"][0]), q(it["ru"][0]), q(it["ar"][0]), q(it["he"][1]), q(it["ru"][1]), q(it["ar"][1])]) + ")")
