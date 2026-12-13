@@ -12,7 +12,7 @@
 
   // name/description in the current language; untranslated text keeps lang="en" for screen readers
   function tr(p) {
-    const x = !p.tr_db && window.PRODUCT_TR[L]?.[p.id];
+    const x = !p.tr_db && window.PRODUCT_TR[L]?.[p.trId ?? p.id];
     const own = p["name_" + L] || (x && x[0]);
     return {
       name: own || p.name, desc: p["desc_" + L] || (x && x[1]) || p.desc || "",
@@ -120,7 +120,11 @@
   if (sb) {
     sb.schema(B.schema).from("products").select("*").eq("active", true).order("sort").order("id").then(({ data, error }) => {
       if (error || !data?.length) return;
-      items = data.map((r) => ({ ...r, images: r.images || [], tr_db: true }));
+      const db = data.map((r) => ({ ...r, images: r.images || [], tr_db: true }));
+      // Until the catalog is seeded into the DB (seed-items.sql), show the admin's items first, then the built-in catalog.
+      const key = (p) => p.name + "|" + (p.brand || "");
+      const seeded = db.some((r) => window.PRODUCTS.some((b) => key(b) === key(r)));
+      items = seeded ? db : db.concat(window.PRODUCTS.map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
       render();
     });
     sb.schema(B.schema).from("settings").select("data").eq("id", 1).maybeSingle().then(({ data }) => {

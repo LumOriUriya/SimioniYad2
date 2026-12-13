@@ -5,7 +5,7 @@ window.run = async (urls) => {
   for (const u of urls) {
     const t = performance.now();
     const cut = await cutout(u, { onStatus: (s) => console.log(s) });
-    const c = compose(cut);
+    const c = compose(cut, window.COMPOSE || {});
     const b = await toBlob(c, "image/webp", 0.92);
     const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
     out.push({ u, data, ms: Math.round(performance.now() - t), w: c.width, h: c.height });
