@@ -103,7 +103,13 @@
   }
 
   $("imgFile").onchange = async (e) => {
-    const files = [...e.target.files]; e.target.value = "";
+    const picked = [...e.target.files]; e.target.value = "";
+    // only images the browser can open (iPhone HEIC from a computer cannot be shown on the site)
+    const files = [], bad = [];
+    for (const f of picked) {
+      try { const bmp = await createImageBitmap(f); bmp.close?.(); files.push(f); } catch { bad.push(f.name); }
+    }
+    $("badFiles").textContent = bad.length ? `לא ניתן לפתוח: ${bad.join(", ")}. שמרו את התמונה כ-JPG (באייפון: הגדרות ← מצלמה ← תבניות ← "התאמה מרבית") ונסו שוב.` : "";
     const added = files.map((file) => ({ file, origUrl: URL.createObjectURL(file), useClean: false }));
     photos.push(...added); renderPhotos();
     if ($("autoClean").checked) for (const p of added) await clean(p); // one at a time: keeps memory low
@@ -120,6 +126,7 @@
   const F = ["name", "brand", "category", "size", "condition", "price", "status", "desc", "sort"];
   function openEdit(r) {
     editing = r || null;
+    $("badFiles").textContent = "";
     $("editTitle").textContent = r ? "עריכת פריט" : "פריט חדש";
     const d = r || { name: "", brand: "", category: "jackets", size: "", condition: "", price: "", status: "available", desc: "", sort: (rows.at(-1)?.sort || 0) + 1, active: true, images: [] };
     F.forEach((k) => ($("f_" + k).value = d[k] ?? ""));
@@ -143,7 +150,11 @@
       for (const p of photos) {
         if (p.url) images.push(p.url);
         else if (p.useClean && p.clean) images.push(await upload(p.clean, "webp"));
-        else images.push(await upload(p.file, (p.file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")));
+        else {
+          // the original, byte for byte, sent as a Blob like the cleaned photos
+          const blob = new Blob([await p.file.arrayBuffer()], { type: p.file.type || "image/jpeg" });
+          images.push(await upload(blob, (p.file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")));
+        }
       }
       const price = $("f_price").value.trim();
       const rec = {
