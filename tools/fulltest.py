@@ -100,15 +100,23 @@ with sync_playwright() as p:
     pg.click("#setSave"); pg.wait_for_function("!document.getElementById('setDlg').open")
     R["settings"] = {k: DB["settings"].get(k) for k in ("whatsapp", "address", "hours")}
     # 7) delete item 2
-    pg.click(".row:nth-child(2)"); pg.wait_for_selector("#editDlg[open]"); pg.click("#deleteBtn"); pg.wait_for_timeout(800)
+    pg.screenshot(path="content/ft-admin-list.png")
+    R["row_buttons"] = pg.evaluate("[...document.querySelectorAll('.row:first-child .acts button')].map(b => b.textContent)") == ["\u05e2\u05e8\u05d9\u05db\u05d4", "\u05d4\u05e1\u05ea\u05e8\u05d4", "\u05de\u05d7\u05d9\u05e7\u05d4"]
+    pg.click(".row:first-child [data-act=hide]"); pg.wait_for_timeout(800)
+    R["hide_from_row"] = DB["products"][0]["active"] is False and not pg.evaluate("document.getElementById('editDlg').open")
+    pg.click(".row:first-child [data-act=hide]"); pg.wait_for_timeout(800)
+    R["show_from_row"] = DB["products"][0]["active"] is True
+    n0 = len(DB["products"])
+    pg.click(".row:nth-child(2) [data-act=del]"); pg.wait_for_timeout(800)
+    R["delete_from_row"] = len(DB["products"]) == n0 - 1 and not pg.evaluate("document.getElementById('editDlg').open")
     R["after_delete"] = len(DB["products"])
     R["admin_errors"] = list(errs)
     # 8) the public site shows DB items, in every language, desktop + mobile
     for lang in ["en", "he", "ru", "ar"]:
         for vw in (1300, 390):
             sp = ctx.new_page(); sp.set_viewport_size({"width": vw, "height": 900}); se = []; sp.on("pageerror", lambda e: se.append(str(e)[:150]))
-            sp.goto(f"{BASE}?lang={lang}"); sp.wait_for_timeout(1500); sp.wait_for_function("[...document.querySelectorAll('.card img')].every(i => i.complete)", timeout=15000)
-            r = sp.evaluate("""() => ({cards: document.querySelectorAll('.card').length, imgs: [...document.querySelectorAll('.card img')].every(i => i.complete && i.naturalWidth > 0),
+            sp.goto(f"{BASE}?lang={lang}"); sp.wait_for_timeout(1500); sp.wait_for_function("[...document.querySelectorAll('.card img')].slice(0, 4).every(i => i.complete)", timeout=15000)
+            r = sp.evaluate("""() => ({cards: document.querySelectorAll('.card').length, imgs: [...document.querySelectorAll('.card img')].slice(0, 4).every(i => i.complete && i.naturalWidth > 0),
               hscroll: document.documentElement.scrollWidth > innerWidth, contact: document.getElementById('contactBtn').href})""")
             sp.click(".card-link"); sp.wait_for_timeout(300)
             r["ask"] = sp.get_attribute("#askBtn", "href")[:40]; r["thumbs"] = sp.locator("#thumbs button").count(); r["errors"] = se

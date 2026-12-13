@@ -6,13 +6,14 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ils = (n) => (n == null ? "לפי פנייה" : "₪" + Number(n).toLocaleString("he-IL"));
   const STATUS = { available: "זמין", reserved: "שמור", sold: "נמכר" };
+  const CAT_HE = { jackets: "ז׳קטים ומעילים", pants: "מכנסיים וג׳ינסים", tops: "חולצות וסריגים", dresses: "שמלות וחצאיות", bags: "תיקים", shoes: "נעליים", jewelry: "תכשיטים ושעונים" };
   const table = () => sb.schema(B.schema).from("products");
   let rows = [], editing = null;
   // photos in the edit dialog: { url } already stored, or { file, clean, useClean, busy } new
   let photos = [];
   let bg = null; // lazily imported bgremove.js
 
-  $("f_category").innerHTML = Object.entries(window.CATEGORIES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  $("f_category").innerHTML = Object.entries(window.CATEGORIES).map(([k, v]) => `<option value="${k}">${esc(CAT_HE[k] || v)}</option>`).join("");
   $("f_condition").innerHTML += window.CONDITIONS.map((c) => `<option>${esc(c)}</option>`).join("");
 
   function toast(t) {
@@ -51,18 +52,37 @@
     rows = data;
     $("countLine").textContent = `${rows.length} פריטים · ${rows.filter((r) => r.active).length} מוצגים באתר`;
     $("list").innerHTML = rows.length ? rows.map((r) => `
-      <div class="row" data-id="${r.id}" tabindex="0" role="button" aria-label="עריכת ${esc(r.name)}">
+      <div class="row" data-id="${r.id}">
         <img src="${esc(r.images?.[0] || "")}" alt="" loading="lazy" />
-        <div><b dir="ltr">${esc(r.name)}</b><small dir="ltr">${esc([r.brand, r.size && "Size " + r.size].filter(Boolean).join(" · "))}</small></div>
-        <span class="hide-sm muted">${esc(window.CATEGORIES[r.category] || "")}</span>
+        <div><b dir="auto">${esc(r.name)}</b><small dir="auto">${esc([r.brand, r.size && "מידה " + r.size].filter(Boolean).join(" · "))}</small></div>
+        <span class="hide-sm muted">${esc(CAT_HE[r.category] || "")}</span>
         <span class="price">${ils(r.price)}</span>
         <span class="hide-sm muted">${STATUS[r.status] || ""}</span>
-        <span class="pill ${r.active ? "on" : "off"}">${r.active ? "מוצג" : "מוסתר"}</span>
+        <span class="pill ${r.active ? "on" : "off"}">${r.active ? "מוצג באתר" : "מוסתר"}</span>
+        <div class="acts">
+          <button type="button" data-act="edit" aria-label="עריכה: ${esc(r.name)}">עריכה</button>
+          <button type="button" data-act="hide" aria-label="${r.active ? "הסתרה" : "הצגה"}: ${esc(r.name)}">${r.active ? "הסתרה" : "הצגה"}</button>
+          <button type="button" data-act="del" class="danger" aria-label="מחיקה: ${esc(r.name)}">מחיקה</button>
+        </div>
       </div>`).join("") : `<p class="empty">אין עדיין פריטים. לחצו על "פריט חדש".</p>`;
   }
-  const openRow = (e) => { const row = e.target.closest(".row"); if (row) openEdit(rows.find((r) => r.id === +row.dataset.id)); };
-  $("list").onclick = openRow;
-  $("list").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openRow(e); } };
+  $("list").onclick = async (e) => {
+    const row = e.target.closest(".row"); if (!row) return;
+    const r = rows.find((x) => x.id === +row.dataset.id); if (!r) return;
+    const act = e.target.closest("button")?.dataset.act || "edit";
+    if (act === "edit") return openEdit(r);
+    if (act === "del") {
+      if (!confirm(`למחוק את "${r.name}" לצמיתות?`)) return;
+      const { error } = await table().delete().eq("id", r.id);
+      if (error) return toast("שגיאה: " + error.message);
+      toast("נמחק"); return load();
+    }
+    if (act === "hide") {
+      const { error } = await table().update({ active: !r.active }).eq("id", r.id);
+      if (error) return toast("שגיאה: " + error.message);
+      toast(r.active ? "הוסתר מהאתר" : "מוצג באתר"); return load();
+    }
+  };
 
   // ---------- photos ----------
   function renderPhotos() {
