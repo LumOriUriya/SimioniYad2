@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Accessibility statement · SIMIONI</title>
+  <link rel="stylesheet" href="fonts/site.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>.doc{max-width:46rem;padding:3rem var(--pad)} .doc h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:300;margin-bottom:1.5rem} .doc h2{font-size:1.6rem;margin:2rem 0 .6rem} .doc li{margin:.3rem 0}</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="logo" href="./"><span class="logo-name" data-b="name">SIMIONI</span><span class="logo-sub" data-b="tagline">Second-hand boutique</span></a>
+    <nav aria-label="Main"><a href="./">Back to the shop</a></nav>
+  </header>
+  <main id="main" tabindex="-1" class="doc">
+    <h1>Accessibility statement</h1>
+    <p>We want everyone to be able to browse and buy from our shop. This site was built to meet the Israeli standard IS 5568, which is based on WCAG 2.0 level AA.</p>
+    <h2>What we did</h2>
+    <ul>
+      <li>The whole site works with a keyboard, with a visible focus outline and a "Skip to content" link.</li>
+      <li>Clear structure with headings and landmarks for screen readers.</li>
+      <li>Text colours meet the required contrast.</li>
+      <li>Motion is reduced when your device asks for reduced motion.</li>
+      <li>Every item's details (size, condition, price, description) are given as text, not only in photos.</li>
+    </ul>
+    <h2>Known limitations</h2>
+    <p>Product photos show the item itself; their details are written next to them.</p>
+    <h2>Contact us about accessibility</h2>
+    <p>If something is hard to use, please tell us and we will fix it.</p>
+    <p>Phone: <bdi dir="ltr" data-b="phone">03-000-0000</bdi><br />Address: <span data-b="address">1 Example St, Tel Aviv</span></p>
+    <p>Last updated: December 2026.</p>
+  </main>
+  <footer class="foot"><p><a href="./">Back to the shop</a></p></footer>
+  <script src="brand.js"></script>
+  <script>try{Object.assign(BRAND,JSON.parse(localStorage.getItem("brand:"+BRAND.id)||"{}"))}catch(e){} document.querySelectorAll("[data-b]").forEach(function(el){var v=BRAND[el.dataset.b]; if(v) el.textContent=v;});</script>
+</body>
+</html>
