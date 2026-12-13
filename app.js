@@ -123,8 +123,9 @@
       const db = data.map((r) => ({ ...r, images: r.images || [], tr_db: true }));
       // Until the catalog is seeded into the DB (seed-items.sql), show the admin's items first, then the built-in catalog.
       const key = (p) => p.name + "|" + (p.brand || "");
-      const seeded = db.some((r) => window.PRODUCTS.some((b) => key(b) === key(r)));
-      items = seeded ? db : db.concat(window.PRODUCTS.map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
+      const inDb = new Set(db.map(key));
+      const seeded = window.PRODUCTS.filter((p) => inDb.has(key(p))).length > window.PRODUCTS.length / 2;
+      items = seeded ? db : db.concat(window.PRODUCTS.filter((p) => !inDb.has(key(p))).map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
       render();
     });
     sb.schema(B.schema).from("settings").select("data").eq("id", 1).maybeSingle().then(({ data }) => {
