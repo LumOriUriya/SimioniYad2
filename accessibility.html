@@ -4,37 +4,75 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
+  <script>
+    (function () { var ok = ["en", "he", "ru", "ar"], q = new URLSearchParams(location.search).get("lang"), s = null;
+      try { s = localStorage.getItem("siteLang"); } catch (e) {}
+      var l = ok.indexOf(q) > -1 ? q : ok.indexOf(s) > -1 ? s : "en";
+      document.documentElement.lang = l; document.documentElement.dir = (l === "he" || l === "ar") ? "rtl" : "ltr"; })();
+  </script>
   <title>Accessibility statement · SIMIONI</title>
   <link rel="stylesheet" href="fonts/site.css" />
   <link rel="stylesheet" href="styles.css" />
   <style>.doc{max-width:46rem;padding:3rem var(--pad)} .doc h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:300;margin-bottom:1.5rem} .doc h2{font-size:1.6rem;margin:2rem 0 .6rem} .doc li{margin:.3rem 0}</style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
   <header class="top">
-    <a class="logo" href="./"><span class="logo-name" data-b="name">SIMIONI</span><span class="logo-sub" data-b="tagline">Second-hand boutique</span></a>
-    <nav aria-label="Main"><a href="./">Back to the shop</a></nav>
+    <a class="logo" href="./"><span class="logo-name" data-b="name" lang="en" dir="ltr">SIMIONI</span><span class="logo-sub" data-t="tagline">Second-hand boutique</span></a>
+    <nav data-ta="aria-label:nav_label" aria-label="Main"><a href="./" data-x="back">Back to the shop</a></nav>
+    <div class="tools">
+      <label class="sr" for="langSel" data-t="lang_label">Language</label>
+      <select id="langSel" class="lang"></select>
+    </div>
   </header>
   <main id="main" tabindex="-1" class="doc">
-    <h1>Accessibility statement</h1>
-    <p>We want everyone to be able to browse and buy from our shop. This site was built to meet the Israeli standard IS 5568, which is based on WCAG 2.0 level AA.</p>
-    <h2>What we did</h2>
-    <ul>
-      <li>The whole site works with a keyboard, with a visible focus outline and a "Skip to content" link.</li>
-      <li>Clear structure with headings and landmarks for screen readers.</li>
-      <li>Text colours meet the required contrast.</li>
-      <li>Motion is reduced when your device asks for reduced motion.</li>
-      <li>Every item's details (size, condition, price, description) are given as text, not only in photos.</li>
-    </ul>
-    <h2>Known limitations</h2>
-    <p>Product photos show the item itself; their details are written next to them.</p>
-    <h2>Contact us about accessibility</h2>
-    <p>If something is hard to use, please tell us and we will fix it.</p>
-    <p>Phone: <bdi dir="ltr" data-b="phone">03-000-0000</bdi><br />Address: <span data-b="address">1 Example St, Tel Aviv</span></p>
-    <p>Last updated: December 2026.</p>
+    <h1 data-x="title">Accessibility statement</h1>
+    <p data-x="intro"></p>
+    <h2 data-x="did_t"></h2>
+    <ul id="didList"></ul>
+    <h2 data-x="lim_t"></h2>
+    <p data-x="lim"></p>
+    <h2 data-x="contact_t"></h2>
+    <p data-x="contact"></p>
+    <p><span data-x="phone"></span> <bdi dir="ltr" data-b="phone">03-000-0000</bdi><br /><span data-x="address"></span> <bdi dir="auto" data-b="address">1 Example St, Tel Aviv</bdi></p>
+    <p data-x="updated"></p>
   </main>
-  <footer class="foot"><p><a href="./">Back to the shop</a></p></footer>
+  <footer class="foot"><p><a href="./" data-x="back">Back to the shop</a></p></footer>
   <script src="brand.js"></script>
-  <script>try{Object.assign(BRAND,JSON.parse(localStorage.getItem("brand:"+BRAND.id)||"{}"))}catch(e){} document.querySelectorAll("[data-b]").forEach(function(el){var v=BRAND[el.dataset.b]; if(v) el.textContent=v;});</script>
+  <script src="i18n.js"></script>
+  <script>
+    var A = {
+      en: { back: "Back to the shop", title: "Accessibility statement",
+        intro: "We want everyone to be able to browse and buy from our shop. This site was built to meet the Israeli standard IS 5568, which is based on WCAG 2.0 level AA.",
+        did_t: "What we did", did: ["The whole site works with a keyboard, with a visible focus outline and a \"Skip to content\" link.", "Clear structure with headings and landmarks for screen readers.", "Text colours meet the required contrast.", "The site is available in English, Hebrew, Russian and Arabic.", "Motion is reduced when your device asks for reduced motion.", "Every item's details (size, condition, price, description) are given as text, not only in photos."],
+        lim_t: "Known limitations", lim: "Items added recently may appear in English until they are translated; they are marked as English for screen readers.",
+        contact_t: "Contact us about accessibility", contact: "If something is hard to use, please tell us and we will fix it.",
+        phone: "Phone:", address: "Address:", updated: "Last updated: December 2026." },
+      he: { back: "חזרה לחנות", title: "הצהרת נגישות",
+        intro: "אנחנו רוצים שכל אחד ואחת יוכלו לגלוש ולקנות בחנות שלנו. האתר נבנה לפי התקן הישראלי ת״י 5568, המבוסס על WCAG 2.0 ברמה AA.",
+        did_t: "מה עשינו", did: ["כל האתר עובד עם מקלדת, עם מסגרת מיקוד בולטת וקישור \"דילוג לתוכן\".", "מבנה ברור עם כותרות ואזורים לקוראי מסך.", "צבעי הטקסט עומדים בדרישות הניגודיות.", "האתר זמין בעברית, אנגלית, רוסית וערבית.", "התנועה באתר מצטמצמת כשהמכשיר מבקש הפחתת תנועה.", "כל פרטי הפריט (מידה, מצב, מחיר, תיאור) כתובים כטקסט, לא רק בתמונה."],
+        lim_t: "מגבלות ידועות", lim: "פריטים שנוספו לאחרונה עשויים להופיע באנגלית עד שיתורגמו; הם מסומנים כאנגלית לקוראי מסך.",
+        contact_t: "פנייה בנושא נגישות", contact: "אם משהו קשה לשימוש, ספרו לנו ונתקן.",
+        phone: "טלפון:", address: "כתובת:", updated: "עודכן לאחרונה: דצמבר 2026." },
+      ru: { back: "Назад в магазин", title: "Заявление о доступности",
+        intro: "Мы хотим, чтобы каждый мог просматривать и покупать в нашем магазине. Сайт создан в соответствии с израильским стандартом IS 5568, основанным на WCAG 2.0 уровня AA.",
+        did_t: "Что мы сделали", did: ["Весь сайт работает с клавиатуры, с заметной рамкой фокуса и ссылкой «Перейти к содержимому».", "Понятная структура с заголовками и областями для программ чтения с экрана.", "Цвета текста соответствуют требованиям контрастности.", "Сайт доступен на английском, иврите, русском и арабском.", "Анимация уменьшается, если устройство запрашивает это.", "Все данные о вещи (размер, состояние, цена, описание) даны текстом, а не только на фото."],
+        lim_t: "Известные ограничения", lim: "Недавно добавленные вещи могут отображаться на английском до перевода; для программ чтения с экрана они помечены как английский текст.",
+        contact_t: "Связаться с нами по вопросам доступности", contact: "Если что-то неудобно, сообщите нам, и мы это исправим.",
+        phone: "Телефон:", address: "Адрес:", updated: "Последнее обновление: декабрь 2026." },
+      ar: { back: "العودة إلى المتجر", title: "بيان إمكانية الوصول",
+        intro: "نريد أن يتمكن الجميع من التصفح والشراء من متجرنا. بُني هذا الموقع وفق المعيار الإسرائيلي 5568 المستند إلى WCAG 2.0 بمستوى AA.",
+        did_t: "ما قمنا به", did: ["يعمل الموقع كله بلوحة المفاتيح، مع إطار تركيز واضح ورابط \"تخطَّ إلى المحتوى\".", "بنية واضحة بعناوين ومناطق لقارئات الشاشة.", "ألوان النصوص تستوفي متطلبات التباين.", "الموقع متاح بالإنجليزية والعبرية والروسية والعربية.", "تقل الحركة عندما يطلب جهازك تقليل الحركة.", "كل تفاصيل القطعة (المقاس، الحالة، السعر، الوصف) مكتوبة نصًا وليس في الصورة فقط."],
+        lim_t: "قيود معروفة", lim: "قد تظهر القطع المضافة حديثًا بالإنجليزية حتى تُترجم؛ وهي مُعلَّمة كإنجليزية لقارئات الشاشة.",
+        contact_t: "تواصلوا معنا بشأن إمكانية الوصول", contact: "إذا كان هناك شيء صعب الاستخدام، أخبرونا وسنصلحه.",
+        phone: "الهاتف:", address: "العنوان:", updated: "آخر تحديث: كانون الأول 2026." },
+    }[LANG];
+    try { Object.assign(BRAND, JSON.parse(localStorage.getItem("brand:" + BRAND.id) || "{}")); } catch (e) {}
+    applyI18n();
+    document.querySelectorAll("[data-x]").forEach(function (el) { el.textContent = A[el.dataset.x]; });
+    document.getElementById("didList").innerHTML = A.did.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    document.querySelectorAll("[data-b]").forEach(function (el) { var v = BRAND[el.dataset.b]; if (v) el.textContent = v; });
+    document.title = A.title + " · " + BRAND.name;
+  </script>
 </body>
 </html>
