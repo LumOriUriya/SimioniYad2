@@ -13,7 +13,7 @@
   // name/description in the current language; untranslated text keeps lang="en" for screen readers
   function tr(p) {
     const x = !p.tr_db && window.PRODUCT_TR[L]?.[p.trId ?? p.id];
-    const own = p["name_" + L] || (x && x[0]);
+    const own = p["name_" + L] || (x && x[0]) || (!p.name && catName(p.category));  // unnamed item: its category
     return {
       name: own || p.name, desc: p["desc_" + L] || (x && x[1]) || p.desc || "",
       nameLang: own || L === "en" ? "" : ' lang="en" dir="ltr"', descLang: p["desc_" + L] || (x && x[1]) || L === "en" ? "" : "en",
@@ -121,11 +121,13 @@
     sb.schema(B.schema).from("products").select("*").eq("active", true).order("sort").order("id").then(({ data, error }) => {
       if (error || !data?.length) return;
       const db = data.map((r) => ({ ...r, images: r.images || [], tr_db: true }));
-      // Until the catalog is seeded into the DB (seed-items.sql), show the admin's items first, then the built-in catalog.
-      const key = (p) => p.name + "|" + (p.brand || "");
-      const inDb = new Set(db.map(key));
-      const seeded = window.PRODUCTS.filter((p) => inDb.has(key(p))).length > window.PRODUCTS.length / 2;
-      items = seeded ? db : db.concat(window.PRODUCTS.filter((p) => !inDb.has(key(p))).map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
+      // The DB holds the current catalog once seed-items.sql ran (same photo files, same version). Until then: the admin's
+      // own items (photos in storage) first, then the built-in catalog; rows from an older seed are left out.
+      const file = (p) => (p.images[0] || "").split("/").pop();
+      const seededRow = (r) => (r.images[0] || "").includes("/img/products/");
+      const builtIn = new Set(window.PRODUCTS.map(file));
+      const seeded = db.filter((r) => builtIn.has(file(r))).length > window.PRODUCTS.length / 2;
+      items = seeded ? db : db.filter((r) => !seededRow(r)).concat(window.PRODUCTS.map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
       render();
     });
     sb.schema(B.schema).from("settings").select("data").eq("id", 1).maybeSingle().then(({ data }) => {
