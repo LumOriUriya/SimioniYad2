@@ -9,6 +9,7 @@
   const CAT_HE = { jackets: "ז׳קטים ומעילים", pants: "מכנסיים וג׳ינסים", tops: "חולצות וסריגים", dresses: "שמלות וחצאיות", bags: "תיקים", shoes: "נעליים", jewelry: "תכשיטים ושעונים" };
   const table = () => sb.schema(B.schema).from("products");
   let rows = [], editing = null;
+  const title = (r) => r.name_he || r.name || "ללא שם · " + (CAT_HE[r.category] || "");
   // photos in the edit dialog: { url } already stored, or { file, clean, useClean, busy } new
   let photos = [];
   let bg = null; // lazily imported bgremove.js
@@ -54,15 +55,15 @@
     $("list").innerHTML = rows.length ? rows.map((r) => `
       <div class="row" data-id="${r.id}">
         <img src="${esc(r.images?.[0] || "")}" alt="" loading="lazy" />
-        <div><b dir="auto">${esc(r.name)}</b><small dir="auto">${esc([r.brand, r.size && "מידה " + r.size].filter(Boolean).join(" · "))}</small></div>
+        <div><b dir="auto">${esc(title(r))}</b><small dir="auto">${esc([r.brand, r.size && "מידה " + r.size].filter(Boolean).join(" · "))}</small></div>
         <span class="hide-sm muted">${esc(CAT_HE[r.category] || "")}</span>
         <span class="price">${ils(r.price)}</span>
         <span class="hide-sm muted">${STATUS[r.status] || ""}</span>
         <span class="pill ${r.active ? "on" : "off"}">${r.active ? "מוצג באתר" : "מוסתר"}</span>
         <div class="acts">
-          <button type="button" data-act="edit" aria-label="עריכה: ${esc(r.name)}">עריכה</button>
-          <button type="button" data-act="hide" aria-label="${r.active ? "הסתרה" : "הצגה"}: ${esc(r.name)}">${r.active ? "הסתרה" : "הצגה"}</button>
-          <button type="button" data-act="del" class="danger" aria-label="מחיקה: ${esc(r.name)}">מחיקה</button>
+          <button type="button" data-act="edit" aria-label="עריכה: ${esc(title(r))}">עריכה</button>
+          <button type="button" data-act="hide" aria-label="${r.active ? "הסתרה" : "הצגה"}: ${esc(title(r))}">${r.active ? "הסתרה" : "הצגה"}</button>
+          <button type="button" data-act="del" class="danger" aria-label="מחיקה: ${esc(title(r))}">מחיקה</button>
         </div>
       </div>`).join("") : `<p class="empty">אין עדיין פריטים. לחצו על "פריט חדש".</p>`;
   }
@@ -72,7 +73,7 @@
     const act = e.target.closest("button")?.dataset.act || "edit";
     if (act === "edit") return openEdit(r);
     if (act === "del") {
-      if (!confirm(`למחוק את "${r.name}" לצמיתות?`)) return;
+      if (!confirm(`למחוק את "${title(r)}" לצמיתות?`)) return;
       const { error } = await table().delete().eq("id", r.id);
       if (error) return toast("שגיאה: " + error.message);
       toast("נמחק"); return load();
