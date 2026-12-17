@@ -130,3 +130,31 @@ html[lang="he"] h1 { font-weight: 400; }
 body .card .brand, body #itemBrand { font-family: "Heebo", system-ui, sans-serif; }
 body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 [dir="rtl"] .hero-art .h0 { left: auto; right: 0; } [dir="rtl"] .hero-art .h1 { right: auto; left: 0; } [dir="rtl"] .hero-art .h2 { right: auto; left: 6%; }
+
+/* depth corridor (depth/): the pieces on two walls, walked through by scrolling the section. Codrops' Depth Scroll Effects, MIT. */
+.depth { position: relative; background: #F1EDE7; /* the product photos' own backdrop, so the cut-outs melt into the room */ border-top: 1px solid var(--line); }
+.depth.is-tall { height: calc(100vh + var(--depth-run, 3600px)); }
+.depth-stick { display: none; }
+.depth.is-tall .depth-stick { display: block; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.depth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+.depth.is-live .depth-canvas { opacity: 1; }
+.depth-head { position: absolute; top: clamp(5.5rem, 12vh, 8rem); inset-inline: 0; text-align: center; pointer-events: none; padding: 0 var(--pad); }
+.depth-head h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 300; margin: .2rem 0 .4rem; }
+.depth-hint { color: var(--muted); font-size: .9rem; margin: 0; transition: opacity .6s; }
+.depth.is-moved .depth-hint { opacity: 0; }
+.depth-now { position: absolute; bottom: clamp(1.2rem, 5vh, 2.6rem); inset-inline: 0; display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; padding: 0 var(--pad); }
+.depth-pick { display: inline-flex; align-items: baseline; gap: .6rem; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); color: var(--ink); padding: .65rem 1.1rem; font: 400 .92rem var(--sans); cursor: pointer; max-width: min(92vw, 26rem); }
+.depth-pick .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.depth-pick .pr { font-weight: 500; white-space: nowrap; }
+.depth-pick:hover { border-color: var(--ink); }
+.depth-motion { position: absolute; top: clamp(5rem, 11vh, 7rem); inset-inline-end: var(--pad); background: none; border: 1px solid var(--line); color: var(--muted); font: 400 .8rem var(--sans); padding: .4rem .8rem; cursor: pointer; }
+.depth-motion:hover { color: var(--ink); border-color: var(--ink); }
+.depth-static { list-style: none; margin: 0; padding: 3rem var(--pad); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 170px), 1fr)); gap: 1rem; }
+.depth.is-tall .depth-static { display: none; }
+.depth-static button { all: unset; cursor: pointer; display: block; width: 100%; }
+.depth-static img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--bg); }
+.depth-static button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.depth-static .depth-motion-li { grid-column: 1 / -1; }
+.depth-static .depth-motion { position: static; }
+@media (max-width: 760px) { .depth-head { top: 6rem; } .depth-stick .depth-motion { top: auto; bottom: .9rem; inset-inline-end: auto; left: 50%; transform: translateX(-50%); } .depth-now { bottom: 3.6rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { .depth-motion-li { display: none; } }

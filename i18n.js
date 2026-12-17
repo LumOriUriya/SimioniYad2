@@ -4,6 +4,7 @@ window.LANGS = { en: "English", he: "עברית", ru: "Русский", ar: "ا�
 window.RTL = ["he", "ar"];
 window.I18N = {
   en: {
+    depth_kicker: "Walk the rail", depth_title: "Every piece, one of a kind", depth_hint: "Scroll to walk between the racks.", depth_now: "On the rail", depth_view: "View", motion_on: "Motion: on", motion_off: "Motion: off",
     skip: "Skip to content", nav_label: "Main", nav_shop: "Shop", nav_how: "How it works", nav_visit: "Visit us", signin: "Sign in",
     lang_label: "Language", tagline: "Second-hand boutique",
     kicker: "Pre-loved · One of a kind", h1: "Beautiful pieces, ready for their next story.",
@@ -26,6 +27,7 @@ window.I18N = {
     days: { "Sun – Thu": "Sun – Thu", Fri: "Fri", Sat: "Sat", Closed: "Closed" },
   },
   he: {
+    depth_kicker: "סיור בין המתלים", depth_title: "כל פריט, אחד ויחיד", depth_hint: "גללו כדי ללכת בין המתלים.", depth_now: "על המתלה", depth_view: "לצפייה", motion_on: "תנועה: פועלת", motion_off: "תנועה: כבויה",
     skip: "דילוג לתוכן", nav_label: "ראשי", nav_shop: "החנות", nav_how: "איך זה עובד", nav_visit: "בואו לבקר", signin: "כניסה",
     lang_label: "שפה", tagline: "בוטיק יד שנייה",
     kicker: "יד שנייה · פריט יחיד", h1: "פריטים יפים, מוכנים לסיפור הבא שלהם.",
@@ -48,6 +50,7 @@ window.I18N = {
     days: { "Sun – Thu": "א׳ – ה׳", Fri: "ו׳", Sat: "שבת", Closed: "סגור" },
   },
   ru: {
+    depth_kicker: "Прогулка вдоль вешалок", depth_title: "Каждая вещь — единственная", depth_hint: "Прокручивайте, чтобы пройти между вешалками.", depth_now: "На вешалке", depth_view: "Смотреть", motion_on: "Анимация: вкл.", motion_off: "Анимация: выкл.",
     skip: "Перейти к содержимому", nav_label: "Главное меню", nav_shop: "Магазин", nav_how: "Как это работает", nav_visit: "Адрес", signin: "Вход",
     lang_label: "Язык", tagline: "Бутик секонд-хенд",
     kicker: "С историей · В единственном экземпляре", h1: "Красивые вещи, готовые к новой истории.",
@@ -70,6 +73,7 @@ window.I18N = {
     days: { "Sun – Thu": "Вс – Чт", Fri: "Пт", Sat: "Сб", Closed: "Закрыто" },
   },
   ar: {
+    depth_kicker: "جولة بين الرفوف", depth_title: "كل قطعة فريدة من نوعها", depth_hint: "مرّر للتجول بين الرفوف.", depth_now: "على الرف", depth_view: "عرض", motion_on: "الحركة: تعمل", motion_off: "الحركة: متوقفة",
     skip: "تخطَّ إلى المحتوى", nav_label: "القائمة الرئيسية", nav_shop: "المتجر", nav_how: "كيف يعمل", nav_visit: "زورونا", signin: "دخول",
     lang_label: "اللغة", tagline: "بوتيك ملابس مستعملة",
     kicker: "مستعمل بعناية · قطعة واحدة فقط", h1: "قطع جميلة، جاهزة لقصتها التالية.",
