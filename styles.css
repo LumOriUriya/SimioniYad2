@@ -17,7 +17,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; marg
 .skip:focus { top: 1rem; }
 main:focus { outline: none; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; padding: .9rem 1.8rem; background: var(--ink); color: #fff; text-decoration: none; font: 500 .82rem var(--sans); letter-spacing: .14em; text-transform: uppercase; border: 1px solid var(--ink); transition: background .25s, color .25s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; padding: .9rem 1.8rem; background: var(--ink); color: #fff; text-decoration: none; font: 500 .95rem var(--sans); letter-spacing: .02em; border: 1px solid var(--ink); transition: background .25s, color .25s; }
 .btn:hover { background: transparent; color: var(--ink); }
 .link { font-size: .95rem; text-underline-offset: .3em; }
 .kicker { font: 500 .88rem var(--sans); letter-spacing: .02em; color: var(--muted); margin: 0 0 .9rem; }
@@ -26,7 +26,7 @@ main:focus { outline: none; }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 2rem; padding: 1rem var(--pad); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .logo { display: flex; flex-direction: column; text-decoration: none; line-height: 1; }
 .logo-name { font: 500 1.5rem var(--serif); letter-spacing: .32em; margin: 0; }
-.logo-sub { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .35rem; }
+.logo-sub { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .35rem; }
 .top nav { display: flex; gap: 1.8rem; margin-inline-start: auto; }
 .tools { display: flex; align-items: center; gap: .8rem; }
 .lang { -webkit-appearance: none; appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231C1A17' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .7rem center; border: 1px solid var(--ink); border-radius: 0; color: var(--ink); font: 400 .9rem var(--sans); padding-block: .45rem; padding-inline: 1rem 2rem; cursor: pointer; }
@@ -39,16 +39,26 @@ main:focus { outline: none; }
 @media (max-width: 380px) { .logo-name { font-size: 1.2rem; letter-spacing: .22em; } .logo-sub { display: none; } }
 /* phones: one tidy row, nothing wraps (2026-12-17) */
 .signin, .logo-sub { white-space: nowrap; }
-@media (max-width: 760px) { .top { padding-block: .8rem; } .logo-name { font-size: 1.3rem; letter-spacing: .26em; } .logo-sub { font-size: .6rem; letter-spacing: .14em; } .tools { gap: .5rem; } .lang { font-size: .82rem; padding: .5rem .35rem; min-height: 44px; } .signin { padding: 0 .85rem; font-size: .85rem; min-height: 44px; display: inline-flex; align-items: center; } }
+@media (max-width: 760px) { .top { padding-block: .8rem; } .logo-name { font-size: 1.3rem; letter-spacing: .26em; } .logo-sub { font-size: .72rem; letter-spacing: .04em; } .tools { gap: .5rem; } .lang { font-size: .82rem; padding: .5rem .35rem; min-height: 44px; } .signin { padding: 0 .85rem; font-size: .85rem; min-height: 44px; display: inline-flex; align-items: center; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: clamp(2.5rem, 7vw, 6rem) var(--pad); }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 300; }
 .lead { font-size: 1.1rem; color: var(--muted); max-width: 32rem; margin: 1.4rem 0 2.2rem; }
-/* three tiles side by side, none covers another (design review 2026-12-17) */
-.hero-art { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(.8rem, 1.6vw, 1.5rem); aspect-ratio: 1 / 1; }
-.hero-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #F1EDE7; /* the photos' own backdrop */ box-shadow: 0 24px 50px -30px rgba(40, 30, 20, .45); }
-.hero-art .h0 { grid-row: 1 / 3; }
+/* one stage, not three boxes (design review 2, 2026-12-17): the three pieces stand on one shared ground with one floor
+   shadow. .cut lifts the photo's studio backdrop to white and multiplies it onto the ground, so no photo shows its own
+   rectangle; the item's pixels come out as they are. */
+.cut { filter: url(#lift); mix-blend-mode: multiply; }
+.hero-art { position: relative; aspect-ratio: 1 / 1; isolation: isolate; background: radial-gradient(42% 6% at 50% 89%, rgba(40, 30, 20, .2), rgba(40, 30, 20, 0)), #F1EDE7; }
+.hero-art img { position: absolute; aspect-ratio: 4 / 5; height: auto; object-fit: contain; }
+.hero-art .h0 { width: 54%; inset-inline-start: 23%; bottom: 7%; z-index: 1; }   /* the coat, in the middle */
+.hero-art .h1 { width: 30%; inset-inline-end: 3%; bottom: 9%; }                 /* the watch */
+.hero-art .h2 { width: 33%; inset-inline-start: 2%; bottom: 4.5%; }               /* the jacket */
+/* one entrance: the words, then the pieces, 80 ms apart (none with reduced motion: the rule at the top) */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+html:not(.js-wait) .hero-text > *, html:not(.js-wait) .hero-art img { animation: rise .6s cubic-bezier(.23, 1, .32, 1) both; }
+.hero-text > :nth-child(2) { animation-delay: 80ms !important; } .hero-text > :nth-child(3) { animation-delay: 160ms !important; } .hero-text > :nth-child(4) { animation-delay: 240ms !important; }
+.hero-art .h0 { animation-delay: 240ms !important; } .hero-art .h2 { animation-delay: 320ms !important; } .hero-art .h1 { animation-delay: 400ms !important; }
 @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-art { max-width: 520px; } }
 
 /* shop */
@@ -64,7 +74,7 @@ main:focus { outline: none; }
 .card .ph { position: relative; background: var(--tile); aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: .9rem; }
 .card .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .card:hover .ph img { transform: scale(1.03); }
-.card .brand { font: 500 .72rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 .25rem; min-height: 1.1em; }
+.card .brand { font: 500 .8rem var(--sans); letter-spacing: .04em; color: var(--muted); margin: 0 0 .25rem; min-height: 1.1em; }
 .card h3 { font-size: 1.35rem; }
 .card-link { all: unset; cursor: pointer; }
 .card-link::after { content: ""; position: absolute; inset: 0; }
@@ -72,10 +82,14 @@ main:focus { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
 .card .meta { color: var(--muted); font-size: .9rem; margin: .3rem 0 0; min-height: 1.4em; }
 .card .price { font-weight: 500; margin: .35rem 0 0; color: var(--accent); }
-.badge { position: absolute; top: .8rem; inset-inline-start: .8rem; background: #fff; color: var(--ink); font: 500 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: .3rem .6rem; }
+.badge { position: absolute; top: .8rem; inset-inline-start: .8rem; background: #fff; color: var(--ink); font: 500 .78rem var(--sans); letter-spacing: .04em; padding: .3rem .6rem; }
 .badge.sold { background: var(--sold); color: #fff; }
 .is-sold .ph img { opacity: .55; }
 .empty { color: var(--muted); }
+/* the quiet card that fills the last row (app.js fillGrid) */
+.fill-in { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .9rem; text-align: center; padding: 1.5rem; background: #F1EDE7; }
+.fill-in p { margin: 0; font: 300 clamp(1.25rem, 2.2vw, 1.75rem)/1.25 var(--serif); color: var(--accent); max-width: 16ch; }
+.fill-in a { font-size: .9rem; text-underline-offset: .3em; color: var(--ink); }
 .vat { color: var(--muted); font-size: .85rem; margin-top: 2.5rem; }
 
 /* how */
@@ -86,7 +100,12 @@ main:focus { outline: none; }
 .steps p { margin: 0; color: var(--muted); }
 
 /* visit */
-.visit { padding: 4rem var(--pad); }
+.visit { padding: 4rem var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.visit-p { font-size: 1.1rem; color: var(--muted); margin: 1rem 0 0; max-width: 30rem; }
+.visit-art { position: relative; aspect-ratio: 5 / 4; isolation: isolate; background: radial-gradient(30% 6% at 50% 88%, rgba(40, 30, 20, .2), rgba(40, 30, 20, 0)), #F1EDE7; }
+.visit-art img { position: absolute; height: 94%; width: auto; aspect-ratio: 4 / 5; inset-inline-start: 50%; bottom: 3%; transform: translateX(-50%); }
+[dir="rtl"] .visit-art img { transform: translateX(50%); }
+@media (max-width: 860px) { .visit { grid-template-columns: 1fr; gap: 2.5rem; } }
 .addr { font-size: 1.15rem; margin: 1rem 0; }
 .addr.is-req { font-size: 1rem; color: var(--muted); }
 .hours { display: grid; gap: .2rem; margin: 0; }
@@ -143,11 +162,10 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth.is-tall .depth-stick { display: block; position: sticky; top: 0; height: 100vh; overflow: hidden;
   /* a place for the pieces: soft light at the vanishing point + a floor that darkens toward the viewer */
   background: radial-gradient(ellipse 38% 30% at 50% 46%, rgba(255, 248, 235, .75), rgba(255, 248, 235, 0) 100%),
-    linear-gradient(to bottom, rgba(241, 237, 230, 0) 0 62%, #F1EDE6 62%, #E3DCD0 100%); }
-/* the rail the hangers hook onto: a thin line at the top third, fading out at both ends */
-.depth.is-tall .depth-stick::before { content: ""; position: absolute; inset-inline: 4%; top: 31%; height: 2px; background: linear-gradient(to right, rgba(26, 24, 21, 0), #1A1815 18%, #1A1815 82%, rgba(26, 24, 21, 0)); opacity: .8; pointer-events: none; }
-.depth.is-tall .depth-stick::after { content: ""; position: absolute; inset-inline: 0; top: 62%; height: 1px; background: linear-gradient(to right, rgba(26, 24, 21, 0), rgba(26, 24, 21, .14) 30%, rgba(26, 24, 21, .14) 70%, rgba(26, 24, 21, 0)); pointer-events: none; }
-.depth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+    linear-gradient(to bottom, rgba(230, 224, 214, 0) 0 58%, #E6E0D6 100%), #F1EDE7; }
+/* the rails (at the hangers) and the floor (at the shoes) are drawn with the pieces, in perspective (depth/circles.js);
+   the canvas is white where empty and multiplies onto this room */
+.depth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; mix-blend-mode: multiply; }
 .depth.is-live .depth-canvas { opacity: 1; }
 .depth-head { position: absolute; top: clamp(5.5rem, 12vh, 8rem); inset-inline: 0; text-align: center; pointer-events: none; padding: 0 var(--pad); }
 .depth-head h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 300; margin: .2rem 0 .4rem; }
@@ -158,8 +176,8 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth-pick .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .depth-pick .pr { font-weight: 500; white-space: nowrap; color: var(--accent); }
 .depth-pick:hover { border-color: var(--ink); }
-.depth-motion { position: absolute; top: clamp(5rem, 11vh, 7rem); inset-inline-end: var(--pad); background: none; border: 1px solid var(--line); color: var(--muted); font: 400 .8rem var(--sans); padding: .4rem .8rem; cursor: pointer; }
-.depth-motion:hover { color: var(--ink); border-color: var(--ink); }
+.depth-motion { position: absolute; bottom: clamp(1.2rem, 5vh, 2.6rem); inset-inline-end: var(--pad); background: none; border: 0; color: var(--muted); font: 400 .75rem var(--sans); padding: .6rem .2rem; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; text-decoration-color: rgba(94, 87, 78, .4); }
+.depth-motion:hover { color: var(--ink); text-decoration-color: currentColor; }
 .depth-static { list-style: none; margin: 0; padding: 3rem var(--pad); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 170px), 1fr)); gap: 1rem; }
 .depth.is-tall .depth-static { display: none; }
 .depth-static button { all: unset; cursor: pointer; display: block; width: 100%; }
@@ -167,17 +185,19 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth-static button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .depth-static .depth-motion-li { grid-column: 1 / -1; }
 .depth-static .depth-motion { position: static; }
-@media (max-width: 760px) { .depth.is-tall { height: 2400px; } .depth-head { top: 7.2rem; } .depth-head h2 { margin-bottom: 0; } .depth-stick .depth-motion { top: auto; bottom: .9rem; inset-inline-end: auto; left: 50%; transform: translateX(-50%); } .depth-now { bottom: 3.6rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
+@media (max-width: 760px) { .depth.is-tall { height: 2400px; } .depth-head { top: 7.2rem; } .depth-head h2 { margin-bottom: 0; } .depth-stick .depth-motion { bottom: .5rem; } .depth-now { bottom: 3.4rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
+/* phones: one price chip at a time, so nothing clips at the bottom */
+@media (max-width: 600px) { .depth-pick:nth-child(n+2) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .depth-motion-li { display: none; } }
 /* phones: two-up collection like luxury resale shops (benchmark 2026-12-17) */
-@media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.8rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.05rem; line-height: 1.25; } .card .brand { font-size: .62rem; letter-spacing: .16em; } .card .meta { font-size: .78rem; } .card .price { font-size: .9rem; } .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; } .filters button { flex: none; min-height: 44px; } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.8rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.05rem; line-height: 1.25; } .card .brand { font-size: .7rem; } .card .meta { font-size: .78rem; } .card .price { font-size: .9rem; } .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; } .filters button { flex: none; min-height: 44px; } }
 
 /* phone menu (2026-12-17): a word button, a sheet under the header with big serif links */
 .menu { display: flex; align-items: center; gap: 2rem; margin-inline-start: auto; }
 .top .menu nav { margin-inline-start: 0; }
 .menu-btn { display: none; }
 @media (max-width: 760px) {
-  .menu-btn { display: inline-flex; align-items: center; gap: .6rem; margin-inline-start: auto; min-height: 44px; min-width: 44px; padding: 0 .2rem; background: none; border: 0; color: var(--ink); font: 500 .74rem var(--sans); letter-spacing: .24em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .menu-btn { display: inline-flex; align-items: center; gap: .6rem; margin-inline-start: auto; min-height: 44px; min-width: 44px; padding: 0 .2rem; background: none; border: 0; color: var(--ink); font: 500 .9rem var(--sans); letter-spacing: .02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .menu-btn i { position: relative; width: 18px; height: 9px; }
   .menu-btn i::before, .menu-btn i::after { content: ""; position: absolute; inset-inline: 0; height: 1px; background: currentColor; transition: transform .35s cubic-bezier(.2, .8, .2, 1), top .35s cubic-bezier(.2, .8, .2, 1); }
   .menu-btn i::before { top: 0; } .menu-btn i::after { top: 8px; }
@@ -200,7 +220,7 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
   .top .menu nav a:hover { text-decoration: none; color: var(--muted); }
   .menu .tools { margin: 0; gap: .8rem; }
   .menu .lang { flex: 1; min-height: 48px; font-size: .95rem; padding: 0 .7rem; }
-  .menu .signin { flex: 1; justify-content: center; min-height: 48px; background: var(--ink); color: #fff; letter-spacing: .14em; text-transform: uppercase; font: 500 .8rem var(--sans); }
+  .menu .signin { flex: 1; justify-content: center; min-height: 48px; background: var(--ink); color: #fff; letter-spacing: .02em; font: 500 .95rem var(--sans); }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .menu, .top .menu nav a { transform: none !important; } }
 
@@ -211,3 +231,6 @@ html[lang="he"] .btn, html[lang="he"] .menu-btn, html[lang="he"] .menu .signin {
 
 /* hidden (space kept) until app.js has filled the text in: no layout shift on load */
 .js-wait .top, .js-wait .hero { visibility: hidden; }
+
+/* phones: the category chips stay under the header while the collection scrolls (design review 2) */
+@media (max-width: 600px) { .filters { position: sticky; top: var(--top-h, 68px); z-index: 5; background: var(--bg); padding-block: .6rem; margin-block: 1rem 1.6rem; } }

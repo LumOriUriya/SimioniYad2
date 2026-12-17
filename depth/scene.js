@@ -65,7 +65,7 @@ export async function createScene(canvas, images) {
 		forceWebGL: new URLSearchParams(window.location.search).has('webgl'),
 	});
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-	renderer.setClearColor(0x000000, 0); // the page's colour shows through
+	renderer.setClearColor(0xffffff, 1); // SIMIONI: white, multiplied onto the room in CSS (circles.js)
 	renderer.setSize(window.innerWidth, window.innerHeight);
 	await renderer.init();
 
