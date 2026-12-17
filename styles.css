@@ -161,3 +161,5 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth-static .depth-motion { position: static; }
 @media (max-width: 760px) { .depth-head { top: 7.2rem; } .depth-head h2 { margin-bottom: 0; } .depth-stick .depth-motion { top: auto; bottom: .9rem; inset-inline-end: auto; left: 50%; transform: translateX(-50%); } .depth-now { bottom: 3.6rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) { .depth-motion-li { display: none; } }
+/* phones: two-up collection like luxury resale shops (benchmark 2026-12-17) */
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.8rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.05rem; line-height: 1.25; } .card .brand { font-size: .62rem; letter-spacing: .16em; } .card .meta { font-size: .78rem; } .card .price { font-size: .9rem; } .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; } .filters button { flex: none; min-height: 44px; } }
