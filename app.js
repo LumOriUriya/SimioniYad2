@@ -116,6 +116,67 @@
 
   render();
 
+  // ---------- depth corridor (depth/depth.js, Codrops Depth Scroll Effects, MIT) ----------
+  // The pieces hang on two walls and scrolling the section walks between them. Loaded only near the screen,
+  // with motion on (no reduced-motion, the section's own switch) and WebGPU or WebGL 2; otherwise a plain grid.
+  (function depthCorridor() {
+    const sec = $("depth"); if (!sec) return;
+    const file = (p) => (p.images?.[0] || "").split("/").pop().split("?")[0];
+    const pieces = window.PRODUCTS.filter((p) => p.status !== "sold" && p.images?.length).slice(0, 24)
+      .map((p) => ({ p, depthSrc: `img/depth/${p.id}.webp` }));
+    if (pieces.length % 2) pieces.pop();
+    if (pieces.length < 6) { sec.remove(); return; }
+    sec.style.setProperty("--depth-run", (pieces.length / 2) * 300 + "px");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const pref = () => { try { return localStorage.getItem("motion") !== "off"; } catch { return true; } };
+    const canGL = (() => { try { return !!navigator.gpu || !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+    const btn = $("depthMotion"), stick = sec.querySelector(".depth-stick"), list = $("depthStatic");
+    let handle = null, loading = false;
+
+    const openPiece = (p, from) => open(items.find((x) => file(x) === file(p)) || p, from);
+    const label = (p) => { const x = tr(p); return { name: x.name, price: p.status === "sold" ? t("sold") : money(p.price) }; };
+    const showNow = (ks) => {
+      $("depthNow").innerHTML = ks.map((k) => { const { p } = pieces[k], l = label(p);
+        return `<button type="button" class="depth-pick" data-k="${k}" aria-label="${esc(t("depth_view") + ": " + l.name + ", " + l.price)}"><span class="nm">${esc(l.name)}</span><span class="pr">${esc(l.price)}</span></button>`; }).join("");
+    };
+    $("depthNow").onclick = (e) => { const b = e.target.closest(".depth-pick"); if (b) openPiece(pieces[+b.dataset.k].p, b); };
+    const renderStatic = () => {
+      list.innerHTML = `<li class="depth-motion-li"></li>` + pieces.slice(0, 12).map(({ p }, k) => { const l = label(p);
+        return `<li><button type="button" data-k="${k}" aria-label="${esc(t("depth_view") + ": " + l.name + ", " + l.price)}"><img src="${esc(p.images[0])}" alt="" loading="lazy" /></button></li>`; }).join("");
+    };
+    list.onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) openPiece(pieces[+b.dataset.k].p, b); };
+
+    const setLive = (on) => {
+      sec.classList.toggle("is-tall", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.dataset.t = on ? "motion_on" : "motion_off"; btn.textContent = t(btn.dataset.t);
+      if (on) stick.append(btn); else { renderStatic(); list.querySelector(".depth-motion-li").append(btn); }
+    };
+    const fail = (err) => { console.info("Depth corridor off:", err?.message || err); handle?.stop(); handle = null; sec.classList.remove("is-live"); setLive(false); };
+    const load = () => {
+      if (handle || loading) return; loading = true;
+      const go = () => import("./depth/depth.js").then((m) => m.start({
+        section: sec, canvas: sec.querySelector(".depth-canvas"), pieces,
+        onCurrent: (i) => { showNow(i); if (handle) sec.classList.add("is-moved"); },
+      })).then((h) => { handle = h; sec.classList.add("is-live"); }).catch(fail).finally(() => (loading = false));
+      if (window.gsap) go();
+      else { const s = document.createElement("script"); s.src = "depth/gsap.min.js"; s.onload = go; s.onerror = () => fail("gsap"); document.head.append(s); }
+    };
+
+    btn.onclick = () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      try { localStorage.setItem("motion", on ? "on" : "off"); } catch {}
+      if (on && canGL && !reduce.matches) { setLive(true); load(); }
+      else { handle?.stop(); handle = null; sec.classList.remove("is-live"); setLive(false); }
+      btn.focus();
+    };
+
+    showNow([0, 1]);
+    const live = pref() && canGL && !reduce.matches;
+    setLive(live);
+    if (live) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px 0px" }).observe(sec);
+  })();
+
   // ---------- live data from the DB (falls back to the built-in catalog) ----------
   if (sb) {
     sb.schema(B.schema).from("products").select("*").eq("active", true).order("sort").order("id").then(({ data, error }) => {
