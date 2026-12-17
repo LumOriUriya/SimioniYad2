@@ -6,7 +6,7 @@
 import { createScene, THREE, TSL, cover, cropNode } from './scene.js';
 import { DEG, smooth } from './utils.js';
 
-const { uniform, positionLocal, vec3, cos, sin, max, mix } = TSL;
+const { uniform, positionLocal, vec3, cos, sin, max, mix, uv, smoothstep } = TSL;
 
 // SIMIONI: `fade` is the colour the far pictures fade into (the section's background), instead of black
 export async function createStage(canvas, images, { fade = [0, 0, 0] } = {}) {
@@ -26,6 +26,15 @@ export async function createStage(canvas, images, { fade = [0, 0, 0] } = {}) {
 
 	return {
 		...scene.stage,
+		// SIMIONI: the camera, and where a placed picture's middle is in the scene (the shader's maths for its
+		// centre point), so the page can tell which pictures are on the screen
+		camera: scene.camera,
+		centre(pic, out) {
+			const curve = Math.max(shared.curve.value, 1e-9);
+			const angle = pic.at.s.value * curve;
+			const half = Math.sin(angle / 2);
+			return out.set(pic.at.side.value * (shared.wall.value + (2 * half * half) / curve), 0, shared.gap.value + Math.sin(angle) / curve);
+		},
 
 		// A picture for an element of the corridor, showing image `index`
 		picture(index) {
@@ -54,7 +63,13 @@ export async function createStage(canvas, images, { fade = [0, 0, 0] } = {}) {
 			material.positionNode = vec3(x, positionLocal.y.mul(shared.height), z);
 			// The picture cropped to its plane, darkened into the black as it fades
 			const crop = cropNode(shared.width.div(shared.height), map.image.width / map.image.height);
+			// SIMIONI: the photo's edges melt into the room too, so overlapping panels show no seams
+			const edge = smoothstep(0, 0.035, uv().x).mul(smoothstep(1, 0.965, uv().x)).mul(smoothstep(0, 0.05, uv().y)).mul(smoothstep(1, 0.95, uv().y));
+			// (transparent at the edges, drawn far to near: place() sets the order)
 			material.colorNode = mix(fadeTo, cover(map, crop).rgb, at.shown);
+			material.opacityNode = edge;
+			material.transparent = true;
+			material.depthWrite = false;
 
 			return { mesh: scene.add(material), at };
 		},
@@ -97,6 +112,7 @@ export async function createStage(canvas, images, { fade = [0, 0, 0] } = {}) {
 			pic.at.turn.value = turn;
 			pic.at.side.value = side;
 			pic.at.shown.value = 1 - smooth(layout.far * 0.35, layout.far, u);
+			pic.mesh.renderOrder = -Math.round(u * 100);
 			pic.mesh.visible = true;
 		},
 	};
