@@ -3,7 +3,11 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const locale = { en: "en-US", he: "he-IL", ru: "ru-RU", ar: "en-US" }[L];
-  const money = (n) => (n == null || n === "" ? t("price_req") : "₪" + Number(n).toLocaleString(locale));
+  const money = (n, unnamed) => (n == null || n === "" ? t(unnamed ? "price_store" : "price_req") : "₪" + Number(n).toLocaleString(locale));
+  const priceOf = (p) => (p.status === "sold" ? t("sold") : money(p.price, !p.name && !p["name_" + L]));
+  // placeholder or empty contact details are never shown (the owner has not approved public details yet)
+  const realPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 9 && !/^0?\d{1,2}0{7}$/.test(d) ? v : ""; };
+  const realAddr = (v) => (v && !/example|הדוגמה|dummy|placeholder/i.test(v) ? v : "");
   const sb = window.supabase ? window.supabase.createClient(window.DB.url, window.DB.key) : null;
 
   let items = window.PRODUCTS.slice();
@@ -24,13 +28,19 @@
 
   // ---------- brand + settings (DB settings override brand.js; cached for the next visit) ----------
   function applyBrand(b) {
-    document.querySelectorAll("[data-b]").forEach((el) => { const v = b[el.dataset.b]; if (v) el.textContent = v; });
+    document.querySelectorAll("[data-b]:not([data-b=address])").forEach((el) => { const v = b[el.dataset.b]; if (v) el.textContent = v; });
     const day = (d) => (window.I18N[L].days[d] || d);
     $("hours").innerHTML = (b.hours || []).map(([d, h]) => `<div><dt>${esc(day(d))}</dt><dd dir="ltr">${esc(window.I18N[L].days[h] || h)}</dd></div>`).join("");
+    const addr = realAddr(b.address), phone = realPhone(b.phone);
+    const addrEl = document.querySelector("#visit .addr");
+    addrEl.textContent = addr || t("addr_req");
+    addrEl.classList.toggle("is-req", !addr);
     const contact = $("contactBtn");
     if (b.whatsapp) { contact.href = `https://wa.me/${b.whatsapp}`; contact.textContent = t("contact_wa"); contact.target = "_blank"; contact.rel = "noopener"; }
-    else { contact.href = "tel:" + b.phone.replace(/[^\d+]/g, ""); contact.innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(b.phone)}</bdi>`; }
-    $("mapBtn").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(b.address);
+    else if (phone) { contact.href = "tel:" + phone.replace(/[^\d+]/g, ""); contact.removeAttribute("target"); contact.innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(phone)}</bdi>`; }
+    contact.hidden = !b.whatsapp && !phone;
+    $("mapBtn").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+    $("mapBtn").hidden = !addr;
     document.title = `${b.name} · ${t("tagline")}`;
   }
   const cacheKey = "brand:" + B.id;
@@ -62,7 +72,7 @@
         <p class="brand" lang="en" dir="ltr">${esc(p.brand)}</p>
         <h3><button type="button" class="card-link" data-id="${p.id}"${x.nameLang}>${esc(x.name)}</button></h3>
         <p class="meta">${[p.size && `${esc(t("size"))} <bdi dir="ltr">${esc(p.size)}</bdi>`, esc(cond(p.condition))].filter(Boolean).join(" · ")}</p>
-        <p class="price">${p.status === "sold" ? esc(t("sold")) : esc(money(p.price))}</p>
+        <p class="price">${esc(priceOf(p))}</p>
       </li>`;
     }).join("") || `<li class="empty">${esc(t("empty"))}</li>`;
   }
@@ -90,7 +100,7 @@
     $("itemBrand").textContent = p.brand || "";
     $("itemName").textContent = x.name;
     x.nameLang ? ($("itemName").lang = "en", $("itemName").dir = "ltr") : ($("itemName").removeAttribute("lang"), $("itemName").removeAttribute("dir"));
-    $("itemPrice").textContent = p.status === "sold" ? t("sold") : money(p.price);
+    $("itemPrice").textContent = priceOf(p);
     $("itemSpecs").innerHTML = [[t("size"), p.size && `<bdi dir="ltr">${esc(p.size)}</bdi>`], [t("condition"), esc(cond(p.condition))], [t("category"), esc(catName(p.category))]]
       .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("");
     $("itemDesc").textContent = x.desc;
@@ -102,8 +112,8 @@
     const ask = $("askBtn");
     const item = [p.brand, x.name].filter(Boolean).join(" ") + (p.size ? ` (${t("size_short", { s: p.size })})` : "");
     if (B.whatsapp) { ask.href = `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(t("wa_msg", { item }))}`; ask.textContent = t("ask_wa"); ask.target = "_blank"; }
-    else { ask.href = "tel:" + B.phone.replace(/[^\d+]/g, ""); ask.textContent = t("ask_call"); ask.removeAttribute("target"); }
-    ask.hidden = p.status === "sold";
+    else { ask.href = "tel:" + realPhone(B.phone).replace(/[^\d+]/g, ""); ask.textContent = t("ask_call"); ask.removeAttribute("target"); }
+    ask.hidden = p.status === "sold" || (!B.whatsapp && !realPhone(B.phone));
     $("itemDlg").showModal();
   }
   $("grid").onclick = (e) => {
@@ -127,7 +137,6 @@
       .map((p) => ({ p, depthSrc: `img/depth/${p.id}.webp` }));
     if (pieces.length % 2) pieces.pop();
     if (pieces.length < 6) { sec.remove(); return; }
-    sec.style.setProperty("--depth-run", (pieces.length / 2) * 300 + "px");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const pref = () => { try { return localStorage.getItem("motion") !== "off"; } catch { return true; } };
     const canGL = (() => { try { return !!navigator.gpu || !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
@@ -135,7 +144,7 @@
     let handle = null, loading = false;
 
     const openPiece = (p, from) => open(items.find((x) => file(x) === file(p)) || p, from);
-    const label = (p) => { const x = tr(p); return { name: x.name, price: p.status === "sold" ? t("sold") : money(p.price) }; };
+    const label = (p) => { const x = tr(p); return { name: x.name, price: priceOf(p) }; };
     const showNow = (ks) => {
       $("depthNow").innerHTML = ks.map((k) => { const { p } = pieces[k], l = label(p);
         return `<button type="button" class="depth-pick" data-k="${k}" aria-label="${esc(t("depth_view") + ": " + l.name + ", " + l.price)}"><span class="nm">${esc(l.name)}</span><span class="pr">${esc(l.price)}</span></button>`; }).join("");
