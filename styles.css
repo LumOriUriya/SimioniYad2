@@ -35,6 +35,9 @@ main:focus { outline: none; }
 .signin { border: 1px solid var(--ink); padding: .45rem 1rem; }
 @media (max-width: 760px) { .top nav { display: none; } .tools { margin-inline-start: auto; } .top { gap: .8rem; } }
 @media (max-width: 380px) { .logo-name { font-size: 1.2rem; letter-spacing: .22em; } .logo-sub { display: none; } }
+/* phones: one tidy row, nothing wraps (2026-12-17) */
+.signin, .logo-sub { white-space: nowrap; }
+@media (max-width: 760px) { .top { padding-block: .8rem; } .logo-name { font-size: 1.3rem; letter-spacing: .26em; } .logo-sub { font-size: .6rem; letter-spacing: .14em; } .tools { gap: .5rem; } .lang { font-size: .82rem; padding: .5rem .35rem; min-height: 44px; } .signin { padding: 0 .85rem; font-size: .85rem; min-height: 44px; display: inline-flex; align-items: center; } }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: clamp(2.5rem, 7vw, 6rem) var(--pad); }
