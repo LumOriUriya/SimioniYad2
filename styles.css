@@ -1,6 +1,6 @@
 :root {
   --bg: #FBFAF7; --tile: #F4F1EC; --ink: #1C1A17; --muted: #5E574E; --line: #E3DED5;
-  --accent: #4F6B5C; --accent-ink: #FFFFFF; --sold: #8A3B2E;
+  --accent: #6E2A2A; /* oxblood, the one accent: prices, active filter, step numbers */ --accent-ink: #FFFFFF; --sold: #8A3B2E;
   --serif: "Cormorant Garamond", Georgia, serif; --sans: "Heebo", system-ui, sans-serif;
   --pad: clamp(1.25rem, 5vw, 4.5rem);
 }
@@ -20,7 +20,7 @@ main:focus { outline: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; padding: .9rem 1.8rem; background: var(--ink); color: #fff; text-decoration: none; font: 500 .82rem var(--sans); letter-spacing: .14em; text-transform: uppercase; border: 1px solid var(--ink); transition: background .25s, color .25s; }
 .btn:hover { background: transparent; color: var(--ink); }
 .link { font-size: .95rem; text-underline-offset: .3em; }
-.kicker { font: 500 .74rem var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0 0 .9rem; }
+.kicker { font: 500 .88rem var(--sans); letter-spacing: .02em; color: var(--muted); margin: 0 0 .9rem; }
 
 /* header */
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 2rem; padding: 1rem var(--pad); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -29,7 +29,9 @@ main:focus { outline: none; }
 .logo-sub { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .35rem; }
 .top nav { display: flex; gap: 1.8rem; margin-inline-start: auto; }
 .tools { display: flex; align-items: center; gap: .8rem; }
-.lang { background: transparent; border: 1px solid var(--line); color: var(--ink); font: 400 .88rem var(--sans); padding: .42rem .5rem; }
+.lang { -webkit-appearance: none; appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231C1A17' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .7rem center; border: 1px solid var(--ink); border-radius: 0; color: var(--ink); font: 400 .9rem var(--sans); padding-block: .45rem; padding-inline: 1rem 2rem; cursor: pointer; }
+[dir="rtl"] .lang { background-position: left .7rem center; }
+.lang:hover { background-color: var(--tile); }
 .top nav a, .signin { text-decoration: none; font-size: .9rem; }
 .top nav a:hover, .signin:hover { text-decoration: underline; text-underline-offset: .35em; }
 .signin { border: 1px solid var(--ink); padding: .45rem 1rem; }
@@ -43,11 +45,10 @@ main:focus { outline: none; }
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: clamp(2.5rem, 7vw, 6rem) var(--pad); }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 300; }
 .lead { font-size: 1.1rem; color: var(--muted); max-width: 32rem; margin: 1.4rem 0 2.2rem; }
-.hero-art { position: relative; aspect-ratio: 1 / 1; }
-.hero-art img { position: absolute; width: 58%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: 0 24px 50px -30px rgba(40, 30, 20, .45); }
-.hero-art .h0 { left: 0; top: 4%; z-index: 2; }
-.hero-art .h1 { right: 0; top: 0; width: 46%; }
-.hero-art .h2 { right: 6%; bottom: 0; width: 44%; z-index: 3; }
+/* three tiles side by side, none covers another (design review 2026-12-17) */
+.hero-art { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(.8rem, 1.6vw, 1.5rem); aspect-ratio: 1 / 1; }
+.hero-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #F1EDE7; /* the photos' own backdrop */ box-shadow: 0 24px 50px -30px rgba(40, 30, 20, .45); }
+.hero-art .h0 { grid-row: 1 / 3; }
 @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-art { max-width: 520px; } }
 
 /* shop */
@@ -57,7 +58,7 @@ main:focus { outline: none; }
 .count { color: var(--muted); margin: 0; }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.6rem 0 2.2rem; }
 .filters button { background: none; border: 1px solid var(--line); color: var(--ink); padding: .5rem 1.1rem; font: 400 .9rem var(--sans); cursor: pointer; }
-.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 2.4rem 1.6rem; }
 .card { position: relative; }
 .card .ph { position: relative; background: var(--tile); aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: .9rem; }
@@ -70,7 +71,7 @@ main:focus { outline: none; }
 .card-link:focus-visible { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
 .card .meta { color: var(--muted); font-size: .9rem; margin: .3rem 0 0; min-height: 1.4em; }
-.card .price { font-weight: 500; margin: .35rem 0 0; }
+.card .price { font-weight: 500; margin: .35rem 0 0; color: var(--accent); }
 .badge { position: absolute; top: .8rem; inset-inline-start: .8rem; background: #fff; color: var(--ink); font: 500 .7rem var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: .3rem .6rem; }
 .badge.sold { background: var(--sold); color: #fff; }
 .is-sold .ph img { opacity: .55; }
@@ -85,13 +86,15 @@ main:focus { outline: none; }
 .steps p { margin: 0; color: var(--muted); }
 
 /* visit */
-.visit { padding: 4rem var(--pad); display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+.visit { padding: 4rem var(--pad); }
 .addr { font-size: 1.15rem; margin: 1rem 0; }
+.addr.is-req { font-size: 1rem; color: var(--muted); }
 .hours { display: grid; gap: .2rem; margin: 0; }
 .hours div { display: flex; gap: 1.5rem; }
 .hours dt { min-width: 6.5rem; color: var(--muted); }
 .hours dd { margin: 0; }
-.visit-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.visit-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; margin-top: 1.8rem; }
+.visit-actions [hidden] { display: none; }
 
 /* footer */
 .foot { background: var(--ink); color: #C9C3B9; padding: 3rem var(--pad); text-align: center; font-size: .9rem; }
@@ -113,7 +116,7 @@ main:focus { outline: none; }
 .thumbs button[aria-current="true"] { border-color: var(--ink); }
 .item-info { padding: clamp(1.5rem, 4vw, 3rem); display: flex; flex-direction: column; align-items: flex-start; }
 .item-info h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
-.item-info .price { font-size: 1.3rem; font-weight: 500; margin: .8rem 0 1.2rem; }
+.item-info .price { font-size: 1.3rem; font-weight: 500; margin: .8rem 0 1.2rem; color: var(--accent); }
 .specs { margin: 0 0 1.2rem; display: grid; gap: .2rem; }
 .specs div { display: flex; gap: 1rem; }
 .specs dt { min-width: 6rem; color: var(--muted); }
@@ -132,13 +135,18 @@ html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-weight: 500; l
 html[lang="he"] h1 { font-weight: 400; }
 body .card .brand, body #itemBrand { font-family: "Heebo", system-ui, sans-serif; }
 body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
-[dir="rtl"] .hero-art .h0 { left: auto; right: 0; } [dir="rtl"] .hero-art .h1 { right: auto; left: 0; } [dir="rtl"] .hero-art .h2 { right: auto; left: 6%; }
 
 /* depth corridor (depth/): the pieces on two walls, walked through by scrolling the section. Codrops' Depth Scroll Effects, MIT. */
 .depth { position: relative; background: #F1EDE7; /* the product photos' own backdrop, so the cut-outs melt into the room */ border-top: 1px solid var(--line); }
-.depth.is-tall { height: calc(100vh + var(--depth-run, 3600px)); }
+.depth.is-tall { height: 2800px; } /* was ~4500px: the walk is shorter, the shop comes sooner */
 .depth-stick { display: none; }
-.depth.is-tall .depth-stick { display: block; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.depth.is-tall .depth-stick { display: block; position: sticky; top: 0; height: 100vh; overflow: hidden;
+  /* a place for the pieces: soft light at the vanishing point + a floor that darkens toward the viewer */
+  background: radial-gradient(ellipse 38% 30% at 50% 46%, rgba(255, 248, 235, .75), rgba(255, 248, 235, 0) 100%),
+    linear-gradient(to bottom, rgba(241, 237, 230, 0) 0 62%, #F1EDE6 62%, #E3DCD0 100%); }
+/* the rail the hangers hook onto: a thin line at the top third, fading out at both ends */
+.depth.is-tall .depth-stick::before { content: ""; position: absolute; inset-inline: 4%; top: 31%; height: 2px; background: linear-gradient(to right, rgba(26, 24, 21, 0), #1A1815 18%, #1A1815 82%, rgba(26, 24, 21, 0)); opacity: .8; pointer-events: none; }
+.depth.is-tall .depth-stick::after { content: ""; position: absolute; inset-inline: 0; top: 62%; height: 1px; background: linear-gradient(to right, rgba(26, 24, 21, 0), rgba(26, 24, 21, .14) 30%, rgba(26, 24, 21, .14) 70%, rgba(26, 24, 21, 0)); pointer-events: none; }
 .depth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
 .depth.is-live .depth-canvas { opacity: 1; }
 .depth-head { position: absolute; top: clamp(5.5rem, 12vh, 8rem); inset-inline: 0; text-align: center; pointer-events: none; padding: 0 var(--pad); }
@@ -148,7 +156,7 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth-now { position: absolute; bottom: clamp(1.2rem, 5vh, 2.6rem); inset-inline: 0; display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; padding: 0 var(--pad); }
 .depth-pick { display: inline-flex; align-items: baseline; gap: .6rem; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); color: var(--ink); padding: .65rem 1.1rem; font: 400 .92rem var(--sans); cursor: pointer; max-width: min(92vw, 26rem); }
 .depth-pick .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.depth-pick .pr { font-weight: 500; white-space: nowrap; }
+.depth-pick .pr { font-weight: 500; white-space: nowrap; color: var(--accent); }
 .depth-pick:hover { border-color: var(--ink); }
 .depth-motion { position: absolute; top: clamp(5rem, 11vh, 7rem); inset-inline-end: var(--pad); background: none; border: 1px solid var(--line); color: var(--muted); font: 400 .8rem var(--sans); padding: .4rem .8rem; cursor: pointer; }
 .depth-motion:hover { color: var(--ink); border-color: var(--ink); }
@@ -159,7 +167,7 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 .depth-static button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .depth-static .depth-motion-li { grid-column: 1 / -1; }
 .depth-static .depth-motion { position: static; }
-@media (max-width: 760px) { .depth-head { top: 7.2rem; } .depth-head h2 { margin-bottom: 0; } .depth-stick .depth-motion { top: auto; bottom: .9rem; inset-inline-end: auto; left: 50%; transform: translateX(-50%); } .depth-now { bottom: 3.6rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
+@media (max-width: 760px) { .depth.is-tall { height: 2400px; } .depth-head { top: 7.2rem; } .depth-head h2 { margin-bottom: 0; } .depth-stick .depth-motion { top: auto; bottom: .9rem; inset-inline-end: auto; left: 50%; transform: translateX(-50%); } .depth-now { bottom: 3.6rem; gap: .5rem; } .depth-pick { font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) { .depth-motion-li { display: none; } }
 /* phones: two-up collection like luxury resale shops (benchmark 2026-12-17) */
 @media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.8rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.05rem; line-height: 1.25; } .card .brand { font-size: .62rem; letter-spacing: .16em; } .card .meta { font-size: .78rem; } .card .price { font-size: .9rem; } .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; } .filters button { flex: none; min-height: 44px; } }
@@ -195,3 +203,8 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
   .menu .signin { flex: 1; justify-content: center; min-height: 48px; background: var(--ink); color: #fff; letter-spacing: .14em; text-transform: uppercase; font: 500 .8rem var(--sans); }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .menu, .top .menu nav a { transform: none !important; } }
+
+/* Hebrew and Arabic are never letter-spaced; no upper-case tracking on the small labels (design review 2026-12-17) */
+html[lang="he"] .kicker, html[lang="ar"] .kicker, html[lang="he"] .logo-sub, html[lang="ar"] .logo-sub,
+html[lang="he"] .btn, html[lang="he"] .menu-btn, html[lang="he"] .menu .signin { letter-spacing: 0; }
+.logo-sub { text-transform: none; letter-spacing: .06em; }
