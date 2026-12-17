@@ -12,7 +12,13 @@
   const realAddr = (v) => (v && !/example|הדוגמה|dummy|placeholder/i.test(v) ? v : "");
   const sb = window.supabase ? window.supabase.createClient(window.DB.url, window.DB.key) : null;
 
-  let items = window.PRODUCTS.slice();
+  // Catalogue order: the studio pieces first, then the worn and phone photos (data.js `shot`, then `sort`), so the grid
+  // reads as one catalogue. DB rows take the order of the built-in item with the same photo; the admin's own items lead.
+  const fileOf = (p) => (p.images?.[0] || "").split("/").pop().split("?")[0];
+  const rank = new Map(window.PRODUCTS.slice().sort((a, b) => (a.shot === "phone") - (b.shot === "phone") || a.sort - b.sort).map((p, i) => [fileOf(p), i]));
+  const ordered = (list) => list.map((p, i) => [p, rank.get(fileOf(p)) ?? -1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([p]) => p);
+  const shotOf = (p) => p.shot || window.PRODUCTS.find((x) => fileOf(x) === fileOf(p))?.shot || "studio";
+  let items = ordered(window.PRODUCTS);
   let cat = "all";
   let lastFocus = null;
 
@@ -77,10 +83,24 @@
         <p class="price">${priceHtml(p)}</p>
       </li>`;
     }).join("") || `<li class="empty">${esc(t("empty"))}</li>`;
+    fillGrid();
   }
+  // The last row never ends half empty: a quiet card fills the columns left over (re-checked when the columns change)
+  function fillGrid() {
+    const g = $("grid"); g.querySelector(".fill")?.remove();
+    const n = g.querySelectorAll(".card").length; if (!n) return;
+    const cols = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length, left = (cols - (n % cols)) % cols;
+    if (!left) return;
+    g.insertAdjacentHTML("beforeend", `<li class="fill" style="grid-column: span ${left}"><div class="fill-in" style="height:${g.querySelector(".card .ph").offsetHeight}px">
+      <p>${esc(t("more_shop"))}</p><a href="#visit">${esc(t("more_shop_link"))}</a></div></li>`);
+  }
+  let fillCols = 0;
+  addEventListener("resize", () => { const c = getComputedStyle($("grid")).gridTemplateColumns + innerWidth; if (c !== fillCols) { fillCols = c; requestAnimationFrame(fillGrid); } });
   function renderHero() {
-    const pics = items.filter((p) => p.images?.length && p.status !== "sold").slice(0, 3);
-    $("heroArt").innerHTML = pics.map((p, i) => `<img class="h${i}" src="${esc(p.images[0])}" alt="" />`).join("");
+    // three studio pieces on one shared ground; drawn again only if they change (the entrance plays once)
+    const pics = items.filter((p) => p.images?.length && p.status !== "sold" && shotOf(p) === "studio").slice(0, 3);
+    const html = pics.map((p, i) => `<img class="cut h${i}" src="${esc(p.images[0])}" alt="" />`).join("");
+    if ($("heroArt").dataset.html !== html) { $("heroArt").innerHTML = html; $("heroArt").dataset.html = html; }
   }
   function render() { renderFilters(); renderGrid(); renderHero(); }
 
@@ -128,6 +148,9 @@
 
   render();
   document.documentElement.classList.remove("js-wait");
+  // the sticky chips sit right under the sticky header
+  const topH = () => document.documentElement.style.setProperty("--top-h", document.querySelector(".top").offsetHeight + "px");
+  topH(); addEventListener("resize", topH);
 
   // ---------- depth corridor (depth/depth.js, Codrops Depth Scroll Effects, MIT) ----------
   // The pieces hang on two walls and scrolling the section walks between them. Loaded only near the screen,
@@ -136,7 +159,7 @@
     const sec = $("depth"); if (!sec) return;
     const file = (p) => (p.images?.[0] || "").split("/").pop().split("?")[0];
     const ids = new Set(window.DEPTH_IDS || []);  // items with a cut-out photo (tools/depth_images.py)
-    const pieces = window.PRODUCTS.filter((p) => ids.has(p.id) && p.status !== "sold").slice(0, 24)
+    const pieces = window.PRODUCTS.filter((p) => ids.has(p.id) && p.status !== "sold" && p.shot !== "phone").slice(0, 24)
       .map((p) => ({ p, depthSrc: `img/depth/${p.id}.webp` }));
     if (pieces.length % 2) pieces.pop();
     if (pieces.length < 6) { sec.remove(); return; }
@@ -168,7 +191,7 @@
     const fail = (err) => { console.info("Depth corridor off:", err?.message || err); handle?.stop(); handle = null; sec.classList.remove("is-live"); setLive(false); };
     const load = () => {
       if (handle || loading) return; loading = true;
-      const go = () => import("./depth/depth.js").then((m) => m.start({
+      const go = () => import("./depth/depth.js?v=2").then((m) => m.start({
         section: sec, canvas: sec.querySelector(".depth-canvas"), pieces,
         onCurrent: (i) => { showNow(i); if (handle) sec.classList.add("is-moved"); },
       })).then((h) => { handle = h; sec.classList.add("is-live"); }).catch(fail).finally(() => (loading = false));
@@ -201,7 +224,7 @@
       const seededRow = (r) => (r.images[0] || "").includes("/img/products/");
       const builtIn = new Set(window.PRODUCTS.map(file));
       const seeded = db.filter((r) => builtIn.has(file(r))).length > window.PRODUCTS.length / 2;
-      items = seeded ? db : db.filter((r) => !seededRow(r)).concat(window.PRODUCTS.map((p) => ({ ...p, id: "b" + p.id, trId: p.id })));
+      items = ordered(seeded ? db : db.filter((r) => !seededRow(r)).concat(window.PRODUCTS.map((p) => ({ ...p, id: "b" + p.id, trId: p.id }))));
       render();
     });
     sb.schema(B.schema).from("settings").select("data").eq("id", 1).maybeSingle().then(({ data }) => {

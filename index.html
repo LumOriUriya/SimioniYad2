@@ -19,9 +19,13 @@
   <meta name="description" content="Pre-loved designer clothing, leather jackets and vintage pieces. Every item is one of a kind." />
   <link rel="stylesheet" href="fonts/site.css" />
   <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
+  <!-- display-only: lifts the photos' studio backdrop (#F1EDE7) to white, so with multiply the piece sits on the page's
+       own ground; the item's pixels come out as they are (about x 255/241 here, a hair more so its small variations clear too; x 241/255 from the ground) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lift" color-interpolation-filters="sRGB"><feComponentTransfer>
+    <feFuncR type="linear" slope="1.0742" /><feFuncG type="linear" slope="1.0923" /><feFuncB type="linear" slope="1.1207" /></feComponentTransfer></filter></svg>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
 
   <header class="top">
@@ -86,8 +90,9 @@
     </section>
 
     <section class="visit" id="visit" aria-labelledby="visitTitle">
-      <div>
+      <div class="visit-text">
         <h2 id="visitTitle" data-t="visit_title">Visit the shop</h2>
+        <p class="visit-p" data-t="visit_p"></p>
         <p class="addr" data-b="address" dir="auto"></p>
         <dl class="hours" id="hours"></dl>
         <div class="visit-actions">
@@ -95,6 +100,7 @@
           <a class="link" id="mapBtn" href="#" target="_blank" rel="noopener"><span data-t="directions">Directions</span> <span class="sr" data-t="new_tab"></span></a>
         </div>
       </div>
+      <div class="visit-art" aria-hidden="true"><img class="cut" src="img/products/29-1.webp?v=3" alt="" width="960" height="1200" loading="lazy" decoding="async" /></div>
     </section>
   </main>
 
@@ -127,9 +133,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="data.js"></script>
   <script src="brand.js?v=2"></script>
-  <script src="i18n.js?v=2"></script>
-  <script src="depth/pieces.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="i18n.js?v=3"></script>
+  <script src="depth/pieces.js?v=2"></script>
+  <script src="app.js?v=4"></script>
   <script src="menu.js?v=2"></script>
 </body>
 </html>
