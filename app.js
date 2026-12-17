@@ -122,7 +122,8 @@
   (function depthCorridor() {
     const sec = $("depth"); if (!sec) return;
     const file = (p) => (p.images?.[0] || "").split("/").pop().split("?")[0];
-    const pieces = window.PRODUCTS.filter((p) => p.status !== "sold" && p.images?.length).slice(0, 24)
+    const ids = new Set(window.DEPTH_IDS || []);  // items with a cut-out photo (tools/depth_images.py)
+    const pieces = window.PRODUCTS.filter((p) => ids.has(p.id) && p.status !== "sold").slice(0, 24)
       .map((p) => ({ p, depthSrc: `img/depth/${p.id}.webp` }));
     if (pieces.length % 2) pieces.pop();
     if (pieces.length < 6) { sec.remove(); return; }
