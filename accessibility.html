@@ -35,7 +35,7 @@
     <p data-x="lim"></p>
     <h2 data-x="contact_t"></h2>
     <p data-x="contact"></p>
-    <p><span data-x="phone"></span> <bdi dir="ltr" data-b="phone">03-000-0000</bdi><br /><span data-x="address"></span> <bdi dir="auto" data-b="address">1 Example St, Tel Aviv</bdi></p>
+    <p id="contactLine" hidden><span id="phoneRow"><span data-x="phone"></span> <bdi dir="ltr" data-b="phone"></bdi><br /></span><span id="addrRow"><span data-x="address"></span> <bdi dir="auto" data-b="address"></bdi></span></p>
     <p data-x="updated"></p>
   </main>
   <footer class="foot"><p><a href="./" data-x="back">Back to the shop</a></p></footer>
@@ -73,6 +73,14 @@
     document.querySelectorAll("[data-x]").forEach(function (el) { el.textContent = A[el.dataset.x]; });
     document.getElementById("didList").innerHTML = A.did.map(function (x) { return "<li>" + x + "</li>"; }).join("");
     document.querySelectorAll("[data-b]").forEach(function (el) { var v = BRAND[el.dataset.b]; if (v) el.textContent = v; });
+    (function () {
+      var d = String(BRAND.phone || "").replace(/\D/g, "");
+      var okPhone = d.length >= 9 && !/^0?\d{1,2}0{7}$/.test(d);
+      var okAddr = !!BRAND.address && !/example|הדוגמה/i.test(BRAND.address);
+      document.getElementById("phoneRow").hidden = !okPhone;
+      document.getElementById("addrRow").hidden = !okAddr;
+      document.getElementById("contactLine").hidden = !(okPhone || okAddr);
+    })();
     document.title = A.title + " · " + BRAND.name;
   </script>
 </body>
