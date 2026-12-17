@@ -208,3 +208,6 @@ body .logo-name { font-family: "Cormorant Garamond", Georgia, serif; }
 html[lang="he"] .kicker, html[lang="ar"] .kicker, html[lang="he"] .logo-sub, html[lang="ar"] .logo-sub,
 html[lang="he"] .btn, html[lang="he"] .menu-btn, html[lang="he"] .menu .signin { letter-spacing: 0; }
 .logo-sub { text-transform: none; letter-spacing: .06em; }
+
+/* hidden (space kept) until app.js has filled the text in: no layout shift on load */
+.js-wait .top, .js-wait .hero { visibility: hidden; }

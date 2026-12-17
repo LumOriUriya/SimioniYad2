@@ -5,6 +5,8 @@
   const locale = { en: "en-US", he: "he-IL", ru: "ru-RU", ar: "en-US" }[L];
   const money = (n, unnamed) => (n == null || n === "" ? t(unnamed ? "price_store" : "price_req") : "₪" + Number(n).toLocaleString(locale));
   const priceOf = (p) => (p.status === "sold" ? t("sold") : money(p.price, !p.name && !p["name_" + L]));
+  // prices as HTML: a number is isolated left-to-right inside Hebrew/Arabic text
+  const priceHtml = (p) => { const s = priceOf(p); return /\d/.test(s) ? `<bdi dir="ltr">${esc(s)}</bdi>` : esc(s); };
   // placeholder or empty contact details are never shown (the owner has not approved public details yet)
   const realPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 9 && !/^0?\d{1,2}0{7}$/.test(d) ? v : ""; };
   const realAddr = (v) => (v && !/example|הדוגמה|dummy|placeholder/i.test(v) ? v : "");
@@ -72,7 +74,7 @@
         <p class="brand" lang="en" dir="ltr">${esc(p.brand)}</p>
         <h3><button type="button" class="card-link" data-id="${p.id}"${x.nameLang}>${esc(x.name)}</button></h3>
         <p class="meta">${[p.size && `${esc(t("size"))} <bdi dir="ltr">${esc(p.size)}</bdi>`, esc(cond(p.condition))].filter(Boolean).join(" · ")}</p>
-        <p class="price">${esc(priceOf(p))}</p>
+        <p class="price">${priceHtml(p)}</p>
       </li>`;
     }).join("") || `<li class="empty">${esc(t("empty"))}</li>`;
   }
@@ -100,7 +102,7 @@
     $("itemBrand").textContent = p.brand || "";
     $("itemName").textContent = x.name;
     x.nameLang ? ($("itemName").lang = "en", $("itemName").dir = "ltr") : ($("itemName").removeAttribute("lang"), $("itemName").removeAttribute("dir"));
-    $("itemPrice").textContent = priceOf(p);
+    $("itemPrice").innerHTML = priceHtml(p);
     $("itemSpecs").innerHTML = [[t("size"), p.size && `<bdi dir="ltr">${esc(p.size)}</bdi>`], [t("condition"), esc(cond(p.condition))], [t("category"), esc(catName(p.category))]]
       .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("");
     $("itemDesc").textContent = x.desc;
@@ -125,6 +127,7 @@
   $("itemDlg").addEventListener("close", () => lastFocus?.focus());
 
   render();
+  document.documentElement.classList.remove("js-wait");
 
   // ---------- depth corridor (depth/depth.js, Codrops Depth Scroll Effects, MIT) ----------
   // The pieces hang on two walls and scrolling the section walks between them. Loaded only near the screen,
@@ -147,7 +150,7 @@
     const label = (p) => { const x = tr(p); return { name: x.name, price: priceOf(p) }; };
     const showNow = (ks) => {
       $("depthNow").innerHTML = ks.map((k) => { const { p } = pieces[k], l = label(p);
-        return `<button type="button" class="depth-pick" data-k="${k}" aria-label="${esc(t("depth_view") + ": " + l.name + ", " + l.price)}"><span class="nm">${esc(l.name)}</span><span class="pr">${esc(l.price)}</span></button>`; }).join("");
+        return `<button type="button" class="depth-pick" data-k="${k}" aria-label="${esc(t("depth_view") + ": " + l.name + ", " + l.price)}"><span class="nm">${esc(l.name)}</span><span class="pr">${priceHtml(pieces[k].p)}</span></button>`; }).join("");
     };
     $("depthNow").onclick = (e) => { const b = e.target.closest(".depth-pick"); if (b) openPiece(pieces[+b.dataset.k].p, b); };
     const renderStatic = () => {
