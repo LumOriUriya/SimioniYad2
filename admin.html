@@ -94,6 +94,8 @@
             <label>סדר הצגה<input id="f_sort" type="number" step="1" /></label>
             <label class="check" style="flex-direction:row;align-items:center;gap:.5rem;margin-top:1.6rem"><input id="f_active" type="checkbox" /> מוצג באתר</label>
           </div>
+          <label class="check" style="flex-direction:row;align-items:center;gap:.5rem"><input id="f_is_new" type="checkbox" /> חדש בחנות (נספר בשלט "New in" על חלון הראווה)</label>
+          <p class="hint muted" id="isNewHint" hidden>כדי לשמור "חדש בחנות" צריך להריץ פעם אחת את simioni-is-new.sql ב-Supabase.</p>
         </div>
       </div>
       <p class="msg" id="editMsg" role="alert"></p>

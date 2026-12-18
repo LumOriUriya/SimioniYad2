@@ -152,6 +152,7 @@
     const d = r || { name: "", brand: "", category: "jackets", size: "", condition: "", price: "", status: "available", desc: "", sort: (rows.at(-1)?.sort || 0) + 1, active: true, images: [] };
     F.forEach((k) => ($("f_" + k).value = d[k] ?? ""));
     $("f_active").checked = d.active;
+    $("f_is_new").checked = d.is_new === true;
     photos = (d.images || []).map((url) => ({ url }));
     renderPhotos();
     $("deleteBtn").hidden = !r;
@@ -184,7 +185,11 @@
         status: $("f_status").value, desc: $("f_desc").value.trim(), sort: Math.round(+$("f_sort").value || 0),
         active: $("f_active").checked, images, updated_at: new Date().toISOString(),
       };
-      const { error } = editing ? await table().update(rec).eq("id", editing.id) : await table().insert(rec);
+      // "New in" (column is_new): saved when the column exists; before simioni-is-new.sql runs, the rest is saved without it
+      rec.is_new = $("f_is_new").checked;
+      const save = (r) => (editing ? table().update(r).eq("id", editing.id) : table().insert(r));
+      let { error } = await save(rec);
+      if (error && /is_new/.test(error.message || "")) { delete rec.is_new; $("isNewHint").hidden = false; ({ error } = await save(rec)); }
       if (error) throw error;
       $("editDlg").close(); toast("נשמר, מופיע באתר"); load();
     } catch (err) {

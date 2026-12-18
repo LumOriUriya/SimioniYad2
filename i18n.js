@@ -4,7 +4,11 @@ window.LANGS = { en: "English", he: "עברית", ru: "Русский", ar: "ا�
 window.RTL = ["he", "ar"];
 window.I18N = {
   en: {
-    depth_kicker: "Walk the rail", depth_title: "Every piece, one of a kind", depth_hint: "Scroll to walk between the racks.", depth_now: "On the rail", depth_view: "View", motion_on: "Motion: on", motion_off: "Motion: off",
+    motion_on: "Motion: on", motion_off: "Motion: off", door_hint: "Scroll to step inside",
+    rail_title: "Every piece, one of a kind", rail_hint: "Drag the rail or use the arrows. Choose a piece to see it up close.", rail_label: "The rail, {n} pieces", zones_label: "Turn to the wall",
+    zone: { rail: "Rail", shoes: "Shoes", bags: "Bags", jewelry: "Jewellery & watches" }, scroll_prev: "Move the rail back", scroll_next: "Move the rail on",
+    prev_piece: "Previous piece", next_piece: "Next piece", back_rail: "Back to the rail", one_kind: "One of a kind", ask_piece: "Ask about this piece", all_photos: "All photos",
+    piece_label: "{name}, {price}", focus_live: "{name}, {price}. Piece {i} of {n}.", new_in: "New in", new_n: "{n} pieces", new_1: "1 piece", just_arrived: "Just arrived, photos from the shop",
     skip: "Skip to content", nav_label: "Main", nav_shop: "Shop", nav_how: "How it works", nav_visit: "Visit us", signin: "Sign in",
     lang_label: "Language", tagline: "Second-hand boutique",
     kicker: "Pre-loved, one of a kind", h1: "Beautiful pieces, ready for their next story.",
@@ -27,7 +31,11 @@ window.I18N = {
     days: { "Sun – Thu": "Sun – Thu", Fri: "Fri", Sat: "Sat", Closed: "Closed" },
   },
   he: {
-    depth_kicker: "סיור בין המתלים", depth_title: "כל פריט, אחד ויחיד", depth_hint: "גללו כדי ללכת בין המתלים.", depth_now: "על המתלה", depth_view: "לצפייה", motion_on: "תנועה: פועלת", motion_off: "תנועה: כבויה",
+    motion_on: "תנועה: פועלת", motion_off: "תנועה: כבויה", door_hint: "גללו כדי להיכנס",
+    rail_title: "כל פריט, אחד ויחיד", rail_hint: "גררו את המתלה או השתמשו בחיצים. בחרו פריט כדי לראות אותו מקרוב.", rail_label: "המתלה, {n} פריטים", zones_label: "פונים לקיר",
+    zone: { rail: "מתלה", shoes: "נעליים", bags: "תיקים", jewelry: "תכשיטים ושעונים" }, scroll_prev: "להזיז את המתלה אחורה", scroll_next: "להזיז את המתלה קדימה",
+    prev_piece: "הפריט הקודם", next_piece: "הפריט הבא", back_rail: "חזרה למתלה", one_kind: "פריט יחיד", ask_piece: "לשאול על הפריט", all_photos: "כל התמונות",
+    piece_label: "{name}, {price}", focus_live: "{name}, {price}. פריט {i} מתוך {n}.", new_in: "חדש בחנות", new_n: "{n} פריטים", new_1: "פריט אחד", just_arrived: "הגיעו עכשיו, תמונות מהחנות",
     skip: "דילוג לתוכן", nav_label: "ראשי", nav_shop: "החנות", nav_how: "איך זה עובד", nav_visit: "בואו לבקר", signin: "כניסה",
     lang_label: "שפה", tagline: "בוטיק יד שנייה",
     kicker: "יד שנייה, פריט יחיד", h1: "פריטים יפים, מוכנים לסיפור הבא שלהם.",
@@ -50,7 +58,11 @@ window.I18N = {
     days: { "Sun – Thu": "א׳ – ה׳", Fri: "ו׳", Sat: "שבת", Closed: "סגור" },
   },
   ru: {
-    depth_kicker: "Прогулка вдоль вешалок", depth_title: "Каждая вещь — единственная", depth_hint: "Прокручивайте, чтобы пройти между вешалками.", depth_now: "На вешалке", depth_view: "Смотреть", motion_on: "Анимация: вкл.", motion_off: "Анимация: выкл.",
+    motion_on: "Анимация: вкл.", motion_off: "Анимация: выкл.", door_hint: "Прокрутите, чтобы войти",
+    rail_title: "Каждая вещь — единственная", rail_hint: "Перетащите вешалку или нажмите на стрелки. Выберите вещь, чтобы рассмотреть её.", rail_label: "Вешалка, вещей: {n}", zones_label: "Повернуться к стене",
+    zone: { rail: "Вешалка", shoes: "Обувь", bags: "Сумки", jewelry: "Украшения и часы" }, scroll_prev: "Сдвинуть вешалку назад", scroll_next: "Сдвинуть вешалку вперёд",
+    prev_piece: "Предыдущая вещь", next_piece: "Следующая вещь", back_rail: "Назад к вешалке", one_kind: "В единственном экземпляре", ask_piece: "Спросить об этой вещи", all_photos: "Все фото",
+    piece_label: "{name}, {price}", focus_live: "{name}, {price}. Вещь {i} из {n}.", new_in: "Новое", new_n: "Вещей: {n}", new_1: "1 вещь", just_arrived: "Только что прибыло, фото из магазина",
     skip: "Перейти к содержимому", nav_label: "Главное меню", nav_shop: "Магазин", nav_how: "Как это работает", nav_visit: "Адрес", signin: "Вход",
     lang_label: "Язык", tagline: "Бутик секонд-хенд",
     kicker: "С историей, в единственном экземпляре", h1: "Красивые вещи, готовые к новой истории.",
@@ -73,7 +85,11 @@ window.I18N = {
     days: { "Sun – Thu": "Вс – Чт", Fri: "Пт", Sat: "Сб", Closed: "Закрыто" },
   },
   ar: {
-    depth_kicker: "جولة بين الرفوف", depth_title: "كل قطعة فريدة من نوعها", depth_hint: "مرّر للتجول بين الرفوف.", depth_now: "على الرف", depth_view: "عرض", motion_on: "الحركة: تعمل", motion_off: "الحركة: متوقفة",
+    motion_on: "الحركة: تعمل", motion_off: "الحركة: متوقفة", door_hint: "مرّر للدخول",
+    rail_title: "كل قطعة فريدة من نوعها", rail_hint: "اسحب الرف أو استخدم الأسهم. اختر قطعة لتراها عن قرب.", rail_label: "الرف، {n} قطع", zones_label: "التفت إلى الجدار",
+    zone: { rail: "الرف", shoes: "أحذية", bags: "حقائب", jewelry: "مجوهرات وساعات" }, scroll_prev: "حرّك الرف للخلف", scroll_next: "حرّك الرف للأمام",
+    prev_piece: "القطعة السابقة", next_piece: "القطعة التالية", back_rail: "العودة إلى الرف", one_kind: "قطعة فريدة", ask_piece: "اسأل عن هذه القطعة", all_photos: "كل الصور",
+    piece_label: "{name}، {price}", focus_live: "{name}، {price}. القطعة {i} من {n}.", new_in: "وصل حديثًا", new_n: "{n} قطع", new_1: "قطعة واحدة", just_arrived: "وصلت للتو، صور من المتجر",
     skip: "تخطَّ إلى المحتوى", nav_label: "القائمة الرئيسية", nav_shop: "المتجر", nav_how: "كيف يعمل", nav_visit: "زورونا", signin: "دخول",
     lang_label: "اللغة", tagline: "بوتيك ملابس مستعملة",
     kicker: "مستعمل بعناية، قطعة واحدة فقط", h1: "قطع جميلة، جاهزة لقصتها التالية.",
