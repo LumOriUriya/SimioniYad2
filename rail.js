@@ -1,1 +1,27 @@
-window.RAIL = [];
+// written by tools/rail_build.py: the pieces in the rail scene (clean full-resolution cut-outs), by zone.
+// w x hh = the full cut-out (img/rail/<id>.webp), sw x sh = the rail copy (<id>-s.webp); hook = where it meets the rail.
+window.RAIL = [{"id":1,"zone":"rail","mode":"hang","h":0.52,"w":1906,"hh":3961,"hook":0.474,"sw":366,"sh":760},
+  {"id":3,"zone":"rail","mode":"hang","h":0.34,"w":834,"hh":887,"hook":0.503,"sw":715,"sh":760},
+  {"id":4,"zone":"rail","mode":"hang","h":0.46,"w":2178,"hh":3746,"hook":0.502,"sw":442,"sh":760},
+  {"id":5,"zone":"rail","mode":"hang","h":0.38,"w":2070,"hh":3862,"hook":0.425,"sw":407,"sh":760},
+  {"id":6,"zone":"rail","mode":"hang","h":0.5,"w":1991,"hh":3285,"hook":0.576,"sw":461,"sh":760},
+  {"id":7,"zone":"rail","mode":"hang","h":0.42,"w":1967,"hh":2967,"hook":0.458,"sw":504,"sh":760},
+  {"id":8,"zone":"rail","mode":"hang","h":0.5,"w":2067,"hh":3638,"hook":0.6,"sw":432,"sh":760},
+  {"id":9,"zone":"rail","mode":"hang","h":0.44,"w":660,"hh":1153,"hook":0.458,"sw":435,"sh":760},
+  {"id":10,"zone":"rail","mode":"hang","h":0.52,"w":600,"hh":1280,"hook":0.528,"sw":356,"sh":760},
+  {"id":11,"zone":"rail","mode":"hang","h":0.4,"w":711,"hh":1076,"hook":0.466,"sw":502,"sh":760},
+  {"id":12,"zone":"rail","mode":"hang","h":0.42,"w":670,"hh":1223,"hook":0.457,"sw":416,"sh":760},
+  {"id":14,"zone":"shoes","mode":"stand","h":0.3,"w":551,"hh":1096,"hook":0.792,"sw":382,"sh":760},
+  {"id":16,"zone":"shoes","mode":"stand","h":0.15,"w":584,"hh":777,"hook":0.611,"sw":571,"sh":760},
+  {"id":17,"zone":"shoes","mode":"stand","h":0.17,"w":720,"hh":865,"hook":0.528,"sw":633,"sh":760},
+  {"id":18,"zone":"shoes","mode":"stand","h":0.12,"w":530,"hh":461,"hook":0.235,"sw":530,"sh":461},
+  {"id":19,"zone":"shoes","mode":"stand","h":0.28,"w":634,"hh":1090,"hook":0.198,"sw":442,"sh":760},
+  {"id":20,"zone":"shoes","mode":"stand","h":0.14,"w":696,"hh":586,"hook":0.561,"sw":696,"sh":586},
+  {"id":23,"zone":"shoes","mode":"stand","h":0.15,"w":1853,"hh":1609,"hook":0.642,"sw":875,"sh":760},
+  {"id":24,"zone":"shoes","mode":"stand","h":0.15,"w":992,"hh":943,"hook":0.337,"sw":799,"sh":760},
+  {"id":25,"zone":"shoes","mode":"stand","h":0.11,"w":618,"hh":463,"hook":0.392,"sw":618,"sh":463},
+  {"id":26,"zone":"shoes","mode":"stand","h":0.12,"w":579,"hh":474,"hook":0.351,"sw":579,"sh":474},
+  {"id":29,"zone":"bags","mode":"hang","h":0.26,"w":670,"hh":915,"hook":0.476,"sw":557,"sh":760},
+  {"id":30,"zone":"bags","mode":"hang","h":0.26,"w":699,"hh":758,"hook":0.454,"sw":699,"sh":758},
+  {"id":33,"zone":"bags","mode":"stand","h":0.22,"w":709,"hh":978,"hook":0.601,"sw":551,"sh":760},
+  {"id":2,"zone":"jewelry","mode":"hang","h":0.24,"w":547,"hh":1428,"hook":0.538,"sw":291,"sh":760}];

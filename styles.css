@@ -273,7 +273,8 @@ html[data-motion="on"] .focus-card { animation: cardIn .4s cubic-bezier(.23, 1, 
 @keyframes cardIn { from { opacity: 0; translate: 0 calc(-50% + 10px); } }
 .fc-brand { font: 500 .8rem "Heebo", system-ui, sans-serif; color: var(--muted); margin: 0 0 .3rem; letter-spacing: .04em; }
 .fc-brand[hidden] { display: none; }
-.focus-card h3 { font-size: clamp(1.6rem, 2.2vw, 2.2rem); font-weight: 400; outline: none; }
+.focus-card h3 { font-size: clamp(1.6rem, 2.2vw, 2.2rem); font-weight: 400; }
+#fcName:focus, #fcName:focus-visible { outline: none; box-shadow: none; } /* focus is moved here by script; the card itself is the visible cue */
 .fc-meta { margin: .6rem 0 0; color: var(--muted); font-size: .95rem; }
 .fc-price { margin: .5rem 0 0; font-size: 1.3rem; font-weight: 500; color: var(--accent); }
 .fc-one { margin: .7rem 0 0; display: inline-flex; align-items: center; gap: .5rem; font: 500 .85rem var(--sans); color: var(--brass-ink); }
@@ -298,7 +299,7 @@ html[data-motion="on"] .focus-card { animation: cardIn .4s cubic-bezier(.23, 1, 
   html[data-motion="on"] .focus-card { animation-name: sheetIn; }
   @keyframes sheetIn { from { opacity: 0; translate: 0 16px; } }
   .focus-card h3 { font-size: 1.45rem; }
-  .fc-meta, .fc-price, .fc-one { display: inline-flex; margin-top: .35rem; margin-inline-end: .8rem; }
+  .fc-meta, .fc-price { display: inline-block; margin-top: .35rem; margin-inline-end: .8rem; } .fc-one { margin-top: .35rem; }
   .fc-price { font-size: 1.1rem; }
   .fc-actions { margin-top: .6rem; gap: .9rem; }
   .fc-actions .btn { padding: .7rem 1.1rem; font-size: .9rem; }

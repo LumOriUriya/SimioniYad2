@@ -254,15 +254,15 @@
       if (!pieces[i]) return;
       const W = geo.W, H = geo.H, phone = geo.phone, x = pieces[i];
       focus = i; stage.classList.add("is-focus"); scroller.inert = true; arrows();
-      const sr = stage.getBoundingClientRect();
       [...list.children].forEach((li, j) => {
         li.classList.toggle("is-picked", j === i);
         if (j === i) {
-          const r = li.getBoundingClientRect();
+          // its resting place (layout box, not the box mid-transition), in stage coordinates
+          const r = { left: li.offsetLeft - scroller.scrollLeft, top: li.offsetTop, width: li.offsetWidth, height: li.offsetHeight };
           const maxH = phone ? H * 0.47 : H * 0.84, maxW = phone ? W * 0.72 : W * 0.4;
           const sc = Math.min(maxH / r.height, maxW / r.width);
           const cx = phone ? W * 0.5 : W * 0.56, cy = phone ? H * 0.06 + maxH / 2 : H * 0.5;
-          li.style.transform = `translate(${cx - (r.left - sr.left + r.width / 2)}px, ${cy - (r.top - sr.top + r.height / 2)}px) scale(${sc})`;
+          li.style.transform = `translate(${cx - (r.left + r.width / 2)}px, ${cy - (r.top + r.height / 2)}px) scale(${sc})`;
         } else li.style.transform = `translateX(${(j < i ? -1 : 1) * W * (phone ? 0.75 : 0.5)}px)`;
       });
       // the close-up uses the full-resolution cut-out, so the piece stays sharp at that size
@@ -351,7 +351,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 6;
+  const BUILD = 7;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
