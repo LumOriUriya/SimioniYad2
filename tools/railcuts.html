@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body><script type="module">
+// Rail cut-outs: the existing in-browser pipeline (bgremove.js, ormbg) on the full-size original photos,
+// transparent PNG out, never resized down. The item's pixels are not edited.
+import { cutout } from "../bgremove.js";
+window.run = async (u) => {
+  const t = performance.now();
+  const c = await cutout(u, { maxSide: 6000 });
+  const b = await new Promise((r) => c.toBlob(r, "image/png"));
+  const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  return { data, w: c.width, h: c.height, ms: Math.round(performance.now() - t) };
+};
+window.ok = true;
+</script></body></html>
