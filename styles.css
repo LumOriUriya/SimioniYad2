@@ -315,3 +315,11 @@ html[data-motion="on"] .focus-card { animation: cardIn .4s cubic-bezier(.23, 1, 
 @media (max-width: 600px) { .grid.grid-arrived { grid-auto-columns: 44%; grid-template-columns: none; } }
 .card:hover .ph { box-shadow: inset 0 -2px 0 var(--brass); }
 .steps .num { color: var(--brass-ink); }
+
+/* a contact shadow under everything that stands (shoes on the floor, the clutch on the bench) */
+.rail-list li.is-stand::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(55, 35, 15, .38), rgba(55, 35, 15, 0)); }
+.rail-list li.is-stand .piece img { filter: drop-shadow(0 4px 5px rgba(60, 40, 18, .22)); }
+.rail-list li.is-picked::after { opacity: 0; }
+/* phones up to 412: the zone chips wrap to two rows, nothing is cut mid-word */
+@media (max-width: 430px) { .zones { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } .zones button { padding: 0 .9rem; } }
