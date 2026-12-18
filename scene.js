@@ -149,7 +149,7 @@
 
     function build() {
       pieces = all.filter((x) => x.r.zone === zone);
-      list.innerHTML = pieces.map((x, i) => `<li data-i="${i}" class="is-${x.r.mode}"><button type="button" class="piece" data-i="${i}" aria-label="${esc(label(x))}">` +
+      list.innerHTML = pieces.map((x, i) => `<li data-i="${i}" class="is-${x.r.mode === "bench" ? "stand" : x.r.mode}"><button type="button" class="piece" data-i="${i}" aria-label="${esc(label(x))}">` +
         `<img src="img/rail/${x.r.id}-s.webp?v=1" alt="" width="${x.r.sw}" height="${x.r.sh}" draggable="false" decoding="async" /></button></li>`).join("");
       scroller.setAttribute("aria-label", t("rail_label", { n: pieces.length }));
       layout(); scroller.scrollLeft = 0; parallax();
@@ -160,15 +160,19 @@
     function layout() {
       const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
       const phone = W < 700, railY = H * (phone ? 0.25 : 0.24);
-      const sizes = pieces.map((x) => { const h = x.r.h * H * (phone ? 0.92 : 1); return { h, w: h * x.r.sw / x.r.sh }; });
+      // a sparse zone (bags, jewellery) gets bigger pieces, grouped in the middle, so the wall never reads empty
+      const big = pieces.length <= 4 ? 1.4 : 1;
+      const sizes = pieces.map((x) => { const h = x.r.h * H * (phone ? 0.92 : 1) * big; return { h, w: h * x.r.sw / x.r.sh }; });
       const pad = Math.max(W * (phone ? 0.08 : 0.1), 40), gap = H * 0.035;
       let x = pad; const xs = [];
       pieces.forEach((p, i) => { const s = sizes[i];
+        if (p.r.mode === "bench") { xs.push(0); return; }
         // clothes hang close together, like a real rail (they overlap a little); shoes and bags get air
         const adv = p.r.mode === "hang" && p.r.zone === "rail" ? s.w * 0.8 : s.w + gap;
         xs.push(x); x += adv; });
-      const last = sizes.length ? sizes[sizes.length - 1] : { w: 0 };
-      let R = (xs.length ? xs[xs.length - 1] + last.w : 0) + pad;
+      const slotted = pieces.map((p, i) => (p.r.mode === "bench" ? -1 : i)).filter((i) => i > -1);
+      const lastI = slotted.at(-1);
+      let R = (lastI != null ? xs[lastI] + sizes[lastI].w : 0) + pad;
       const shift = R < W ? (W - R) / 2 : 0; R = Math.max(R, W);
       const need = motion() ? W + 0.82 * (R - W) : W;
       const Hw = Math.max(railY / 0.42, (H - railY) / 0.58, need * 9 / 16), Ww = Hw * 16 / 9, wallTop = railY - 0.42 * Hw;
@@ -186,6 +190,14 @@
       [...list.children].forEach((li, i) => {
         const p = pieces[i], s = sizes[i], left = xs[i] + shift;
         li.style.left = left + "px"; li.style.width = s.w + "px"; li.style.height = s.h + "px";
+        // on the oak bench (painted in the wall at x 0-19%, seat at 70.5% of its height): only while the wall stands still
+        if (p.r.mode === "bench") {
+          const onBench = wallK === 0;
+          li.classList.toggle("is-stand", true);
+          li.style.left = (onBench ? wallX + 0.095 * Ww - s.w / 2 : Math.max(8, shift - s.w - gap)) + "px";
+          li.style.top = (onBench ? wallTop + 0.703 * Hw : floor) - s.h + "px";
+          return;
+        }
         li.style.top = (p.r.mode === "hang" ? railY - Hw * 0.004 - (p.r.hook >= 0 ? 0 : 0) : floor - s.h) + "px";
         // a hanging piece meets the rail where its hook is
         if (p.r.mode === "hang") li.style.left = left + s.w * (0.5 - p.r.hook) + "px";
@@ -325,7 +337,7 @@
     let rw = 0;
     addEventListener("resize", () => { if (stage.clientWidth === rw) return; rw = stage.clientWidth; if (focus > -1) close(false); layout(); });
     // the full wall image once the scene is near
-    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2-wall.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
 
     function refresh() { if (focus > -1) return; collect(); build(); }
     return { refresh, layout, isFocus: () => focus > -1 };
@@ -351,7 +363,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 7;
+  const BUILD = 8;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});

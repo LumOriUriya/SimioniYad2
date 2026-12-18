@@ -10,7 +10,7 @@ P = {1: ("rail", "hang", .52), 3: ("rail", "hang", .34), 4: ("rail", "hang", .46
      12: ("rail", "hang", .42),
      14: ("shoes", "stand", .30), 16: ("shoes", "stand", .15), 17: ("shoes", "stand", .17), 18: ("shoes", "stand", .12), 19: ("shoes", "stand", .28),
      20: ("shoes", "stand", .14), 23: ("shoes", "stand", .15), 24: ("shoes", "stand", .15), 25: ("shoes", "stand", .11), 26: ("shoes", "stand", .12),
-     29: ("bags", "hang", .26), 30: ("bags", "hang", .26), 33: ("bags", "stand", .22),
+     29: ("bags", "hang", .26), 30: ("bags", "hang", .26), 33: ("bags", "bench", .2),
      2: ("jewelry", "hang", .24)}
 for f in os.listdir("img/rail"): os.remove("img/rail/" + f)
 out = []

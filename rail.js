@@ -23,5 +23,5 @@ window.RAIL = [{"id":1,"zone":"rail","mode":"hang","h":0.52,"w":1906,"hh":3961,"
   {"id":26,"zone":"shoes","mode":"stand","h":0.12,"w":579,"hh":474,"hook":0.351,"sw":579,"sh":474},
   {"id":29,"zone":"bags","mode":"hang","h":0.26,"w":670,"hh":915,"hook":0.476,"sw":557,"sh":760},
   {"id":30,"zone":"bags","mode":"hang","h":0.26,"w":699,"hh":758,"hook":0.454,"sw":699,"sh":758},
-  {"id":33,"zone":"bags","mode":"stand","h":0.22,"w":709,"hh":978,"hook":0.601,"sw":551,"sh":760},
+  {"id":33,"zone":"bags","mode":"bench","h":0.22,"w":709,"hh":978,"hook":0.601,"sw":551,"sh":760},
   {"id":2,"zone":"jewelry","mode":"hang","h":0.24,"w":547,"hh":1428,"hook":0.538,"sw":291,"sh":760}];
