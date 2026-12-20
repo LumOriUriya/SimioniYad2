@@ -193,14 +193,13 @@ html[lang="he"] .btn, html[lang="he"] .menu-btn, html[lang="he"] .menu .signin {
 /* living loops: real footage from the door film (k1), ping-ponged around the frame each hold stops on; the 4K still stays underneath */
 .door-loop { opacity: 0; pointer-events: none; }
 html[data-motion="off"] .door-loop { display: none; }
-/* the rail scene keeps breathing while the visitor reads: a slow 2.5% push on the wall, the hanging pieces sway on their hooks */
-html[data-motion="on"] .rail-wall img { animation: wallBreathe 9s cubic-bezier(.45, 0, .55, 1) infinite; transform-origin: 50% 56%; }
-@keyframes wallBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-html[data-motion="on"] .rail-list li.is-hang .piece { animation: sway 5.2s cubic-bezier(.45, 0, .55, 1) infinite; transform-origin: var(--hook, 50%) 0; }
-html[data-motion="on"] .rail-list li.is-hang:nth-child(3n+2) .piece { animation-duration: 6.1s; animation-delay: -1.7s; }
-html[data-motion="on"] .rail-list li.is-hang:nth-child(3n) .piece { animation-duration: 4.6s; animation-delay: -3.1s; }
-@keyframes sway { 0%, 100% { rotate: -0.9deg; } 50% { rotate: 0.9deg; } }
-.rail-stage.is-focus .rail-list li .piece { animation: none !important; }
+/* the rail lives on real footage (scene.js liveRail): each hanging piece's own AI video clip on a canvas over its photo;
+   the code sway and the wall push are gone (product motion is footage only) */
+.piece { position: relative; }
+.piece canvas.live { position: absolute; max-width: none; pointer-events: none; opacity: 0; transition: opacity .45s ease; filter: drop-shadow(0 14px 14px rgba(70, 45, 20, .2)); }
+.rail-list li.is-live .piece canvas.live { opacity: 1; }
+.rail-list li.is-live .piece img { opacity: 0; transition: opacity .2s ease .45s; }
+html[data-motion="off"] .piece canvas.live { display: none; }
 .door-text { position: absolute; left: var(--pad); top: 50%; translate: 0 -50%; width: min(31vw, 30rem); z-index: 2; }
 [dir="rtl"] .door-text { text-align: right; }
 .door-mark { font: 400 clamp(1.1rem, 1.6vw, 1.5rem) "Cormorant Garamond", Georgia, serif; letter-spacing: .42em; margin: 0 0 1.4rem; color: var(--ink); }

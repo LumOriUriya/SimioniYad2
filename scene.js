@@ -165,6 +165,7 @@
     const wallBox = stage.querySelector(".rail-wall"), wall = $("railWall"), zonesEl = $("zones"), card = $("focusCard"), live = $("railLive");
     const ZONES = ["rail", "shoes", "bags", "jewelry"];
     const byFile = new Map((window.RAIL || []).map((r) => [`${r.id}-1.webp`, r]));
+    let liveRail = null;
     let zone = "rail", all = [], pieces = [], geo = null, focus = -1, wallK = 0, wallX = 0, fadeT = 0;
     stage.dir = "ltr";                    // the scene is a picture: left to right in every language
     card.dir = html.dir;
@@ -186,6 +187,7 @@
         `<img src="img/rail/${x.r.id}-s.webp?v=1" alt="" width="${x.r.sw}" height="${x.r.sh}" draggable="false" decoding="async" /></button></li>`).join("");
       scroller.setAttribute("aria-label", t("rail_label", { n: pieces.length }));
       layout(); scroller.scrollLeft = 0; parallax();
+      if (liveRail) liveRail.attach();
     }
 
     // geometry: the wall (s2) is scaled so its painted rail sits on our rail line and, with motion on, it is wide enough to
@@ -372,6 +374,57 @@
     // the full wall image once the scene is near
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2-wall.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
 
+    // ---- the rail lives (2026-12-20): one AI video image-to-video clip of her 11 hanging pieces swaying in a breeze, stabilised,
+    // each piece cut out of it with its own moving alpha (video/rail-live.mp4: colour on top, alpha below, 1920 x 2160).
+    // Each hanging piece gets a canvas over its photo (cell in clip px + place in % of the piece box); visible pieces are
+    // redrawn on every new video frame; the photo stays as the poster, under a pick, with motion off and if autoplay fails.
+    liveRail = (() => {
+      const CELLS = {"1":[44,34,272,518,-11.818,-1.31,123.636,113.1],"3":[328,34,347,339,-11.744,-2.007,123.488,113.378],"4":[685,34,291,459,-11.915,-1.481,123.83,113.333],"5":[997,34,221,380,-11.732,-1.796,123.464,113.772],"6":[1236,34,331,498,-11.985,-1.364,123.97,113.182],"7":[1576,34,303,420,-11.837,-1.622,123.673,113.514],"8":[103,574,310,498,-12.0,-1.364,124.0,113.182],"9":[490,574,274,439,-11.712,-1.55,123.423,113.437],"10":[846,574,264,506,-11.682,-1.31,123.364,110.48],"11":[1192,574,287,400,-11.588,-1.705,123.176,113.636],"12":[1561,574,250,420,-11.881,-1.622,123.762,113.514]}, LV = "1";
+      const v = document.createElement("video"); let go = false, last = -1, wd = 0, src = false;
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      v.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+      stage.appendChild(v); v.addEventListener("playing", () => { go = true; });
+      const wc = document.createElement("canvas"), wx = wc.getContext("2d", { willReadFrequently: true });
+      let items = [], inView = false;
+      function attach() {
+        items = [];
+        [...list.children].forEach((li, i) => { const p = pieces[i], c = p && CELLS[p.r.id]; if (!c || p.r.mode !== "hang") return;
+          const cv = document.createElement("canvas"); cv.className = "live"; cv.width = c[2]; cv.height = c[3]; cv.setAttribute("aria-hidden", "true");
+          cv.style.cssText = `left:${c[4]}%;top:${c[5]}%;width:${c[6]}%;height:${c[7]}%`;
+          li.querySelector(".piece").appendChild(cv); items.push({ li, cv, cx: cv.getContext("2d"), c, drawn: false }); });
+      }
+      function draw() {
+        for (const it of items) {
+          const r = it.li.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+          if (r.right < sr.left - 40 || r.left > sr.right + 40) continue;
+          const [x, y, w, h] = it.c;
+          if (wc.width < w || wc.height < h * 2) { wc.width = Math.max(wc.width, w); wc.height = Math.max(wc.height, h * 2); }
+          wx.drawImage(v, x, y, w, h, 0, 0, w, h); wx.drawImage(v, x, y + 1080, w, h, 0, h, w, h);
+          const col = wx.getImageData(0, 0, w, h), al = wx.getImageData(0, h, w, h).data, d = col.data;
+          for (let k = 3; k < d.length; k += 4) d[k] = al[k - 3];
+          it.cx.putImageData(col, 0, 0);
+          if (!it.drawn) { it.drawn = true; it.li.classList.add("is-live"); }
+        }
+      }
+      function off() { items.forEach((it) => { it.drawn = false; it.li.classList.remove("is-live"); }); }
+      function tick() {
+        requestAnimationFrame(tick);
+        const want = motion() && inView && focus < 0 && !document.hidden && items.length > 0;
+        if (!want) { if (!v.paused) v.pause(); if (focus > -1 || !motion()) off(); return; }
+        if (!src) { src = true; v.src = `video/rail-live.mp4?v=${LV}`; v.preload = "auto"; }
+        const now = performance.now();
+        if (v.paused && now - wd > 700) { wd = now; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        if (!go || v.readyState < 2 || v.videoHeight < 2160) return;
+        if (v.currentTime === last) return; last = v.currentTime; draw();
+      }
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { rootMargin: "200px 0px" }).observe(stage);
+      requestAnimationFrame(tick);
+      return { attach, off, state: () => ({ live: items.filter((it) => it.drawn).length, of: items.length, t: +v.currentTime.toFixed(2), playing: !v.paused && go }) };
+    })();
+    liveRail.attach();
+    window.SimRail = { live: liveRail.state };
+
     function refresh() { if (focus > -1) return; collect(); build(); }
     return { refresh, layout, isFocus: () => focus > -1 };
   })();
@@ -396,7 +449,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 9;
+  const BUILD = 10;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
