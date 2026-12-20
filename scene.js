@@ -60,11 +60,12 @@
       for (const i of order) { atlas[kind][i] = await loadImg(`img/door/${kind}${i}.webp${V}`); drawn = ""; tick(); }
     }
 
-    // living loops (video/h1, video/h2): k1's own frames ping-ponged around the frame each hold rests on (h1 opens on
-    // frame 0 = s1, h2 on frame 120 = s2), so the crossfade over the still is invisible and the hold never freezes.
+    // living loops (video/h1, video/h2). h1 = the hero (2026-12-20): the WHOLE door clip as one film, the shop front, the door
+    // opening and the walk in to the rail at 0.7x, then back out (tools/hero_film.py); it opens and loops on frame 0 = s1.
+    // h2: k1's own frames ping-ponged around frame 120 = s2, so the crossfade over the still is invisible.
     // A loop shows only after it is really playing; a phone that refuses play() is asked again every 0.7 s.
     const loops = (() => {
-      const V2 = "?v=1", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
+      const V2 = "?v=2", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
       el.forEach((v, i) => {
         v.addEventListener("playing", () => { if (v.readyState >= 3 || v.currentTime > 0) ok[i] = true; render(cur); });
         v.addEventListener("timeupdate", () => { if (!ok[i] && v.currentTime > 0.05) { ok[i] = true; render(cur); } });
@@ -72,6 +73,7 @@
       function src(k) {
         if (k === kind) return; kind = k; ok[0] = ok[1] = false;
         el.forEach((v, i) => { v.src = `video/h${i + 1}-${k}.mp4${V2}`; if (i === 0 || started) v.preload = "auto"; });
+        L1.poster = (k === "m" ? "img/door/s1-m.webp" : "img/door/s1.webp") + V;
       }
       function set(i) {                      // i: the hold that is on (0 = shop front, 1 = interior, -1 = none)
         if (!motion()) i = -1;
@@ -81,6 +83,9 @@
           else setTimeout(() => { if (want !== j) { v.pause(); ok[j] = false; } }, 450);
         });
       }
+      // autoplay refused (low-power mode): the first touch, click or key starts it
+      const kick = () => { const v = el[want]; if (v && v.paused && motion()) { const pr = v.play(); if (pr) pr.catch(() => {}); } };
+      ["pointerdown", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, kick, { passive: true }));
       setInterval(() => { const v = el[want]; if (v && v.paused && motion() && !document.hidden) { const pr = v.play(); if (pr) pr.catch(() => {}); } }, 700);
       return { src, set, on: (i) => ok[i] && want === i, el, state: () => ({ hold: want, t: want > -1 ? +el[want].currentTime.toFixed(2) : null, playing: want > -1 && !el[want].paused && ok[want] }) };
     })();
@@ -449,7 +454,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 10;
+  const BUILD = 11;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
