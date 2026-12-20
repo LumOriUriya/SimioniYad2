@@ -65,7 +65,7 @@
     // h2: k1's own frames ping-ponged around frame 120 = s2, so the crossfade over the still is invisible.
     // A loop shows only after it is really playing; a phone that refuses play() is asked again every 0.7 s.
     const loops = (() => {
-      const V2 = "?v=2", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
+      const V2 = "?v=3", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
       el.forEach((v, i) => {
         v.addEventListener("playing", () => { if (v.readyState >= 3 || v.currentTime > 0) ok[i] = true; render(cur); });
         v.addEventListener("timeupdate", () => { if (!ok[i] && v.currentTime > 0.05) { ok[i] = true; render(cur); } });
@@ -454,7 +454,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 11;
+  const BUILD = 12;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
