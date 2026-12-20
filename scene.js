@@ -13,7 +13,7 @@
   // ======================= 1. the door =======================
   const door = (() => {
     const sec = $("door"), stage = sec.querySelector(".door-stage"), cv = $("doorFilm"), g = cv.getContext("2d");
-    const s1 = $("doorS1"), s2 = $("doorS2"), text = sec.querySelector(".door-text"), hint = sec.querySelector(".door-hint"), poster = $("poster");
+    const s1 = $("doorS1"), s2 = $("doorS2"), L1 = $("doorL1"), L2 = $("doorL2"), text = sec.querySelector(".door-text"), hint = sec.querySelector(".door-hint"), poster = $("poster");
     // tools/door_frames.py: 121 frames of 1920x1080; desktop atlases 8 frames (2 x 4), phone atlases 12 crops of 720x1080 (6 x 2) at x 770
     const N = 121, FW = 1920, FH = 1080, D = { per: 8, cols: 2, files: 16, tw: 1920 }, M = { per: 12, cols: 6, files: 11, tw: 720, x: 770 };
     const V = "?v=1", atlas = { d: [], m: [] };
@@ -31,8 +31,9 @@
       const v = view();
       if (usePhone() && v.vw <= M.tw) {
         const pct = clamp((v.x0 - M.x) / (M.tw - v.vw)) * 100;
-        s1.style.objectPosition = s2.style.objectPosition = `${pct}% 50%`;
-      } else s1.style.objectPosition = s2.style.objectPosition = `${POS_D * 100}% 50%`;
+        s1.style.objectPosition = s2.style.objectPosition = L1.style.objectPosition = L2.style.objectPosition = `${pct}% 50%`;
+      } else s1.style.objectPosition = s2.style.objectPosition = L1.style.objectPosition = L2.style.objectPosition = `${POS_D * 100}% 50%`;
+      loops.src(usePhone() && v.vw <= M.tw ? "m" : "d");
       // the poster hangs on the shop window (desktop) or on the pier beside the door (phones), in frame coordinates
       const [fx, fy] = usePhone() ? [1300, 330] : [1418, 560];
       poster.style.left = `${(fx - v.x0) * v.k}px`; poster.style.top = `${(fy - v.y0) * v.k}px`;
@@ -53,10 +54,37 @@
     async function loadAll() {
       if (started) return; started = true;
       s2.src = (usePhone() ? "img/door/s2-m.webp" : "img/door/s2.webp") + V;
+      L2.preload = "auto";
       const kind = usePhone() ? "m" : "d", A = kind === "m" ? M : D;
       const order = [0, A.files - 1, ...Array.from({ length: A.files - 2 }, (_, i) => i + 1)];
       for (const i of order) { atlas[kind][i] = await loadImg(`img/door/${kind}${i}.webp${V}`); drawn = ""; tick(); }
     }
+
+    // living loops (video/h1, video/h2): k1's own frames ping-ponged around the frame each hold rests on (h1 opens on
+    // frame 0 = s1, h2 on frame 120 = s2), so the crossfade over the still is invisible and the hold never freezes.
+    // A loop shows only after it is really playing; a phone that refuses play() is asked again every 0.7 s.
+    const loops = (() => {
+      const V2 = "?v=1", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
+      el.forEach((v, i) => {
+        v.addEventListener("playing", () => { if (v.readyState >= 3 || v.currentTime > 0) ok[i] = true; render(cur); });
+        v.addEventListener("timeupdate", () => { if (!ok[i] && v.currentTime > 0.05) { ok[i] = true; render(cur); } });
+      });
+      function src(k) {
+        if (k === kind) return; kind = k; ok[0] = ok[1] = false;
+        el.forEach((v, i) => { v.src = `video/h${i + 1}-${k}.mp4${V2}`; if (i === 0 || started) v.preload = "auto"; });
+      }
+      function set(i) {                      // i: the hold that is on (0 = shop front, 1 = interior, -1 = none)
+        if (!motion()) i = -1;
+        if (i === want) return; want = i;
+        el.forEach((v, j) => {
+          if (j === i) { v.preload = "auto"; try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); }
+          else setTimeout(() => { if (want !== j) { v.pause(); ok[j] = false; } }, 450);
+        });
+      }
+      setInterval(() => { const v = el[want]; if (v && v.paused && motion() && !document.hidden) { const pr = v.play(); if (pr) pr.catch(() => {}); } }, 700);
+      return { src, set, on: (i) => ok[i] && want === i, el, state: () => ({ hold: want, t: want > -1 ? +el[want].currentTime.toFixed(2) : null, playing: want > -1 && !el[want].paused && ok[want] }) };
+    })();
+    window.SimFilm = { loop: loops.state };
 
     function frameAt(f, kind) {
       const A = kind === "m" ? M : D, list = atlas[kind];
@@ -86,9 +114,14 @@
       // 0-.08 hold on the shop front, .08-.86 the walk in, .84-.94 the interior still, then hold
       const f = Math.round(clamp((p - 0.08) / 0.78) * (N - 1));
       if (live) draw(f);
-      s1.style.opacity = live ? 1 - smooth(0.06, 0.12, p) : 1;
+      const o1 = live ? 1 - smooth(0.06, 0.12, p) : 1, o2 = live ? smooth(0.84, 0.94, p) : 0;
+      s1.style.opacity = o1;
       cv.style.opacity = live && p > 0.05 ? 1 : 0;
-      s2.style.opacity = live ? smooth(0.84, 0.94, p) : 0;
+      s2.style.opacity = o2;
+      // the shop front's loop plays from the moment the page opens; the interior's once the walk-in has arrived
+      loops.set(p < 0.09 ? 0 : p > 0.86 ? 1 : -1);
+      L1.style.opacity = loops.on(0) ? o1 : 0;
+      L2.style.opacity = loops.on(1) ? o2 : 0;
       const out = live ? smooth(0.02, 0.13, p) : 0;
       text.style.opacity = poster.style.opacity = 1 - out;
       text.style.transform = `translateY(${-out * 28}px)`;
@@ -200,7 +233,7 @@
         }
         li.style.top = (p.r.mode === "hang" ? railY - Hw * 0.004 - (p.r.hook >= 0 ? 0 : 0) : floor - s.h) + "px";
         // a hanging piece meets the rail where its hook is
-        if (p.r.mode === "hang") li.style.left = left + s.w * (0.5 - p.r.hook) + "px";
+        if (p.r.mode === "hang") { li.style.left = left + s.w * (0.5 - p.r.hook) + "px"; li.style.setProperty("--hook", p.r.hook * 100 + "%"); }
       });
       geo = { W, H, R, railY, phone };
       arrows(); parallax();
@@ -363,7 +396,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 8;
+  const BUILD = 9;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
