@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="img/door/s1-m.webp?v=1" media="(max-width: 700px) and (orientation: portrait)" fetchpriority="high" />
   <link rel="stylesheet" href="fonts/site.css" />
   <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- display-only: lifts the photos' studio backdrop (#F1EDE7) to white, so with multiply the piece sits on the page's
@@ -79,7 +79,7 @@
       </div>
     </section>
 
-    <!-- 2. The rail: the interior still as the wall, her real pieces as buttons on the brass rail (2D, no WebGL) -->
+    <!-- 2. The rail: the interior still as the wall, her real pieces as buttons on the brass rail (each hanging piece sways via its stacked-alpha clip + a tiny WebGL shader) -->
     <section class="rail" id="rail" aria-labelledby="railTitle">
       <div class="rail-head">
         <h2 id="railTitle" data-t="rail_title">Every piece, one of a kind</h2>
@@ -183,7 +183,7 @@
   <script src="i18n.js?v=4"></script>
   <script src="rail.js?v=3"></script>
   <script src="app.js?v=5"></script>
-  <script src="scene.js?v=10"></script>
+  <script src="scene.js?v=11"></script>
   <script src="menu.js?v=2"></script>
 </body>
 </html>

@@ -300,42 +300,90 @@
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2-wall.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
 
     // ---- the rail lives (2026-12-20): one AI video image-to-video clip of her 11 hanging pieces swaying in a breeze, stabilised,
-    // each piece cut out of it into its own small transparent video (video/rail/<id>.webm, VP9 with alpha, tools/rail_cut.sh).
-    // Each hanging piece gets its video over its photo (place in % of the piece box); the photo stays as the poster, under a
-    // pick, with motion off, and in browsers that cannot show video transparency (Safari and every iPhone browser).
+    // each piece cut out of it into its own small "stacked alpha" H.264 clip (video/rail/<id>.mp4, tools/rail_cut.sh): the
+    // colour on top, the alpha matte as greyscale below. One shared WebGL context takes rgb from the top half and alpha from
+    // the bottom half and the result is copied into the piece's own canvas, so the sway plays in every browser (Safari and
+    // iPhone included, which cannot show WebM transparency). Plain video time, nothing tied to scroll. The photo stays as the
+    // poster, under a pick, with motion off (and so under reduced motion), and wherever WebGL is missing.
     liveRail = (() => {
-      const CELLS = {"1":[-11.818,-1.31,123.636,113.1],"3":[-11.744,-2.007,123.488,113.378],"4":[-11.915,-1.481,123.83,113.333],"5":[-11.732,-1.796,123.464,113.772],"6":[-11.985,-1.364,123.97,113.182],"7":[-11.837,-1.622,123.673,113.514],"8":[-12.0,-1.364,124.0,113.182],"9":[-11.712,-1.55,123.423,113.437],"10":[-11.682,-1.31,123.364,110.48],"11":[-11.588,-1.705,123.176,113.636],"12":[-11.881,-1.622,123.762,113.514]}, LV = "3";
-      const ua = navigator.userAgent, webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua));
-      const ok = !webkitOnly && !!document.createElement("video").canPlayType('video/webm; codecs="vp09.00.10.08"');
-      let items = [], near = false, inView = false;
+      const CELLS = {"1":[-11.818,-1.31,123.636,113.1],"3":[-11.744,-2.007,123.488,113.378],"4":[-11.915,-1.481,123.83,113.333],"5":[-11.732,-1.796,123.464,113.772],"6":[-11.985,-1.364,123.97,113.182],"7":[-11.837,-1.622,123.673,113.514],"8":[-12.0,-1.364,124.0,113.182],"9":[-11.712,-1.55,123.423,113.437],"10":[-11.682,-1.31,123.364,110.48],"11":[-11.588,-1.705,123.176,113.636],"12":[-11.881,-1.622,123.762,113.514]}, LV = "4";
+      // the shared GL: a quad, a texture, and the shader (rgb from the top half, alpha from the bottom half, premultiplied)
+      const gl = (() => {
+        try {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 2;
+          const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, stencil: false });
+          if (!g) return null;
+          const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; };
+          const pr = g.createProgram();
+          g.attachShader(pr, sh(g.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+          g.attachShader(pr, sh(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;gl_FragColor=vec4(c*a,a);}"));
+          g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null;
+          g.useProgram(pr);
+          g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+          const loc = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+          g.bindTexture(g.TEXTURE_2D, g.createTexture());
+          [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([k, v]) => g.texParameteri(g.TEXTURE_2D, k, v));
+          g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+          g.clearColor(0, 0, 0, 0);
+          return { g, cv };
+        } catch { return null; }
+      })();
+      const ok = !!gl && !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.640020"');
+      let items = [], near = false, inView = false, raf = 0;
       function attach() {
+        items.forEach(({ v, c }) => { v.removeAttribute("src"); v.load(); v.remove(); c.remove(); });
         items = [];
         if (!ok) return;
-        [...list.children].forEach((li, i) => { const p = pieces[i], c = p && CELLS[p.r.id]; if (!c || p.r.mode !== "hang") return;
-          const v = document.createElement("video"); v.className = "live"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+        [...list.children].forEach((li, i) => { const p = pieces[i], cell = p && CELLS[p.r.id]; if (!cell || p.r.mode !== "hang") return;
+          const pos = `left:${cell[0]}%;top:${cell[1]}%;width:${cell[2]}%;height:${cell[3]}%`;
+          // the source keeps its own stacked shape (twice the piece's height; the rail clips it, unseen): engines that
+          // paint the video at its laid-out size before the upload then still hand the shader the right proportions
+          const vpos = `left:${cell[0]}%;top:${cell[1]}%;width:${cell[2]}%;height:${cell[3] * 2}%`;
+          const v = document.createElement("video"); v.className = "live-src"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
           v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1; v.disablePictureInPicture = true;
-          v.preload = near ? "auto" : "none"; v.src = `video/rail/${p.r.id}.webm?v=${LV}`;
-          v.style.cssText = `left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%`;
-          v.addEventListener("playing", () => li.classList.add("is-live"));
+          v.preload = near ? "auto" : "none"; v.src = `video/rail/${p.r.id}.mp4?v=${LV}`; v.style.cssText = vpos;
+          const c = document.createElement("canvas"); c.className = "live"; c.setAttribute("aria-hidden", "true"); c.style.cssText = pos;
+          const it = { li, v, c, x: null, t: -1, drawn: false };
+          v.addEventListener("loadedmetadata", () => { c.width = v.videoWidth; c.height = v.videoHeight >> 1; it.x = c.getContext("2d"); });
           v.addEventListener("canplay", sync);
-          li.querySelector(".piece").appendChild(v); items.push({ li, v }); });
+          const piece = li.querySelector(".piece"); piece.appendChild(v); piece.appendChild(c); items.push(it); });
         sync();
       }
+      // one piece's current frame: shader into the shared GL canvas, then copied into the piece's canvas
+      function draw(it) {
+        const { v, c } = it; if (!it.x || v.readyState < 2) return;
+        const w = c.width, h = c.height, { g, cv } = gl;
+        if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
+        g.viewport(0, cv.height - h, w, h); g.clear(g.COLOR_BUFFER_BIT);
+        try { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v); } catch { return; }
+        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+        it.x.clearRect(0, 0, w, h); it.x.drawImage(cv, 0, 0, w, h, 0, 0, w, h);
+        it.t = v.currentTime;
+        if (!it.drawn && !v.paused) { it.drawn = true; it.li.classList.add("is-live"); }
+      }
+      function frame() {
+        raf = 0; if (!running()) return;
+        items.forEach((it) => { if (it.v.currentTime !== it.t || !it.drawn) draw(it); });
+        raf = requestAnimationFrame(frame);
+      }
+      const running = () => motion() && inView && focus < 0 && !document.hidden;
       // play while the rail is on screen (and nothing is picked), pause otherwise; start each only once it can run
       function sync() {
-        const want = motion() && inView && focus < 0 && !document.hidden;
-        items.forEach(({ li, v }) => {
-          if (!want) { if (!v.paused) v.pause(); if (focus > -1 || !motion()) li.classList.remove("is-live"); return; }
+        const want = running();
+        items.forEach((it) => { const { li, v } = it;
+          if (!want) { if (!v.paused) v.pause(); if (focus > -1 || !motion()) { li.classList.remove("is-live"); it.drawn = false; } return; }
           if (v.readyState < 3) { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } return; }
           if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
         });
+        if (want && !raf && items.length) raf = requestAnimationFrame(frame);
+        if (!want && raf) { cancelAnimationFrame(raf); raf = 0; }
       }
-      function off() { items.forEach(({ li, v }) => { li.classList.remove("is-live"); if (!v.paused) v.pause(); }); }
+      function off() { items.forEach((it) => { it.li.classList.remove("is-live"); it.drawn = false; if (!it.v.paused) it.v.pause(); }); }
       new IntersectionObserver(([e]) => { if (e.isIntersecting && !near) { near = true; if (motion()) items.forEach(({ v }) => { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } }); } }, { rootMargin: "100% 0px" }).observe(stage);
       new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.01 }).observe(stage);
       document.addEventListener("visibilitychange", sync);
       ["pointerdown", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => { if (inView) sync(); }, { passive: true }));
-      return { attach, off, sync, state: () => ({ live: items.filter((it) => it.li.classList.contains("is-live")).length, of: items.length, t: items[0] ? +items[0].v.currentTime.toFixed(2) : 0, playing: items.some((it) => !it.v.paused) }) };
+      return { attach, off, sync, state: () => ({ gl: !!gl, live: items.filter((it) => it.li.classList.contains("is-live")).length, of: items.length, t: items[0] ? +items[0].v.currentTime.toFixed(2) : 0, playing: items.some((it) => !it.v.paused) }) };
     })();
     liveRail.attach();
     window.SimRail = { live: liveRail.state };
@@ -364,7 +412,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 15;
+  const BUILD = 16;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
