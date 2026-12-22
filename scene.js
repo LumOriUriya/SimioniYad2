@@ -43,7 +43,7 @@
       });
       function src(k) {
         if (k === kind) return; kind = k;
-        el.forEach((v, i) => { v.classList.remove("on"); v.src = `video/h${i + 1}-${k}.mp4${V2}`; v.preload = near[i] || i === 0 ? "auto" : "none"; });
+        el.forEach((v, i) => { const u = `video/h${i + 1}-${k}.mp4${V2}`; if (v.getAttribute("src") === u) return; v.classList.remove("on"); v.src = u; v.preload = near[i] || i === 0 ? "auto" : "none"; });
         L1.poster = (k === "m" ? "img/door/s1-m.webp" : "img/door/s1.webp") + V;
         L2.poster = (k === "m" ? "img/door/s2-m.webp" : "img/door/s2.webp") + V;
       }
@@ -304,7 +304,7 @@
     // Each hanging piece gets its video over its photo (place in % of the piece box); the photo stays as the poster, under a
     // pick, with motion off, and in browsers that cannot show video transparency (Safari and every iPhone browser).
     liveRail = (() => {
-      const CELLS = {"1":[-11.818,-1.31,123.636,113.1],"3":[-11.744,-2.007,123.488,113.378],"4":[-11.915,-1.481,123.83,113.333],"5":[-11.732,-1.796,123.464,113.772],"6":[-11.985,-1.364,123.97,113.182],"7":[-11.837,-1.622,123.673,113.514],"8":[-12.0,-1.364,124.0,113.182],"9":[-11.712,-1.55,123.423,113.437],"10":[-11.682,-1.31,123.364,110.48],"11":[-11.588,-1.705,123.176,113.636],"12":[-11.881,-1.622,123.762,113.514]}, LV = "2";
+      const CELLS = {"1":[-11.818,-1.31,123.636,113.1],"3":[-11.744,-2.007,123.488,113.378],"4":[-11.915,-1.481,123.83,113.333],"5":[-11.732,-1.796,123.464,113.772],"6":[-11.985,-1.364,123.97,113.182],"7":[-11.837,-1.622,123.673,113.514],"8":[-12.0,-1.364,124.0,113.182],"9":[-11.712,-1.55,123.423,113.437],"10":[-11.682,-1.31,123.364,110.48],"11":[-11.588,-1.705,123.176,113.636],"12":[-11.881,-1.622,123.762,113.514]}, LV = "3";
       const ua = navigator.userAgent, webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua));
       const ok = !webkitOnly && !!document.createElement("video").canPlayType('video/webm; codecs="vp09.00.10.08"');
       let items = [], near = false, inView = false;
@@ -364,7 +364,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 14;
+  const BUILD = 15;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
