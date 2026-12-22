@@ -1,4 +1,4 @@
-// SIMIONI scene: 1. the door of the boutique (scroll-scrubbed film from sprite atlases, 4K stills at both ends),
+// SIMIONI scene: 1. the door of the boutique (the shop front and the interior, each a 4K still with its plain looping video),
 // 2. the rail (the interior still as the wall, her real cut-outs as buttons on the brass rail, CSS parallax),
 // 3. pick a piece (close-up with a card), 4. zones, 5. the "New in" poster. Plain DOM + canvas 2D: no WebGL anywhere.
 (function () {
@@ -6,153 +6,73 @@
   const $ = (id) => document.getElementById(id);
   const esc = S.esc;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
   const motion = () => html.dataset.motion !== "off";
   const phoneMQ = matchMedia("(max-width: 700px) and (orientation: portrait)");
 
   // ======================= 1. the door =======================
+  // The hero is the shop front with its living film (video/h1: the door opens, the walk in to her rail, back to the door; it
+  // opens and loops on frame 0 = the 4K still s1). Under it, the interior: the 4K still s2 with its own loop (video/h2).
+  // Both are plain looping videos: they load ahead, play while on screen and pause off screen; motion off = the stills.
   const door = (() => {
-    const sec = $("door"), stage = sec.querySelector(".door-stage"), cv = $("doorFilm"), g = cv.getContext("2d");
-    const s1 = $("doorS1"), s2 = $("doorS2"), L1 = $("doorL1"), L2 = $("doorL2"), text = sec.querySelector(".door-text"), hint = sec.querySelector(".door-hint"), poster = $("poster");
-    // tools/door_frames.py: 121 frames of 1920x1080; desktop atlases 8 frames (2 x 4), phone atlases 12 crops of 720x1080 (6 x 2) at x 770
-    const N = 121, FW = 1920, FH = 1080, D = { per: 8, cols: 2, files: 16, tw: 1920 }, M = { per: 12, cols: 6, files: 11, tw: 720, x: 770 };
-    const V = "?v=1", atlas = { d: [], m: [] };
-    const POS_D = 0.3, POS_M = 0.62;                       // object-position x: the wall stays in view on desktop, the door on phones
-    let cur = 0, target = 0, raf = 0, drawn = "", started = false;
-
+    const sec = $("door"), stage = sec.querySelector(".door-stage"), inside = $("doorIn");
+    const s1 = $("doorS1"), s2 = $("doorS2"), L1 = $("doorL1"), L2 = $("doorL2"), poster = $("poster");
+    const FW = 1920, FH = 1080, M = { tw: 720, x: 770 };    // the phone clips are the 720 px door crop at x 770 of the 1920 frame
+    const V = "?v=1", POS_D = 0.3, POS_M = 0.62;             // object-position x: the wall stays in view on desktop, the door on phones
     const usePhone = () => phoneMQ.matches;
     // the part of the 1920x1080 frame that is on screen (object-fit: cover)
     function view() {
       const W = stage.clientWidth, H = stage.clientHeight, k = Math.max(W / FW, H / FH), vw = W / k, vh = H / k;
       return { W, H, k, vw, vh, x0: (usePhone() ? POS_M : POS_D) * (FW - vw), y0: (FH - vh) / 2 };
     }
-    // the stills use the same window as the film, so the hand-over is seamless
+    // the stills and the loops share one window, so the loop sits exactly on its still
     function placeStills() {
-      const v = view();
-      if (usePhone() && v.vw <= M.tw) {
-        const pct = clamp((v.x0 - M.x) / (M.tw - v.vw)) * 100;
-        s1.style.objectPosition = s2.style.objectPosition = L1.style.objectPosition = L2.style.objectPosition = `${pct}% 50%`;
-      } else s1.style.objectPosition = s2.style.objectPosition = L1.style.objectPosition = L2.style.objectPosition = `${POS_D * 100}% 50%`;
-      loops.src(usePhone() && v.vw <= M.tw ? "m" : "d");
+      const v = view(), m = usePhone() && v.vw <= M.tw;
+      const pos = m ? `${clamp((v.x0 - M.x) / (M.tw - v.vw)) * 100}% 50%` : `${POS_D * 100}% 50%`;
+      s1.style.objectPosition = s2.style.objectPosition = L1.style.objectPosition = L2.style.objectPosition = pos;
+      loops.src(m ? "m" : "d");
       // the poster hangs on the shop window (desktop) or on the pier beside the door (phones), in frame coordinates
       const [fx, fy] = usePhone() ? [1300, 330] : [1418, 560];
       poster.style.left = `${(fx - v.x0) * v.k}px`; poster.style.top = `${(fy - v.y0) * v.k}px`;
       poster.style.setProperty("--pw", `${Math.max(112, Math.min(176, (usePhone() ? 150 : 170) * v.k))}px`);
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(v.W * dpr); cv.height = Math.round(v.H * dpr); drawn = "";
     }
-
-    // atlases load after the page (the 4K still is the first paint); a failed file is retried twice (Pages 503s)
-    function loadImg(src, tries = 3) {
-      return new Promise((res) => {
-        const im = new Image(); im.decoding = "async";
-        im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(im));
-        im.onerror = () => (tries > 1 ? setTimeout(() => loadImg(src, tries - 1).then(res), 600) : res(null));
-        im.src = src;
-      });
-    }
-    async function loadAll() {
-      if (started) return; started = true;
-      s2.src = (usePhone() ? "img/door/s2-m.webp" : "img/door/s2.webp") + V;
-      L2.preload = "auto";
-      const kind = usePhone() ? "m" : "d", A = kind === "m" ? M : D;
-      const order = [0, A.files - 1, ...Array.from({ length: A.files - 2 }, (_, i) => i + 1)];
-      for (const i of order) { atlas[kind][i] = await loadImg(`img/door/${kind}${i}.webp${V}`); drawn = ""; tick(); }
-    }
-
-    // living loops (video/h1, video/h2). h1 = the hero (2026-12-20): the WHOLE door clip as one film, the shop front, the door
-    // opening and the walk in to the rail at 0.7x, then back out (tools/hero_film.py); it opens and loops on frame 0 = s1.
-    // h2: k1's own frames ping-ponged around frame 120 = s2, so the crossfade over the still is invisible.
-    // A loop shows only after it is really playing; a phone that refuses play() is asked again every 0.7 s.
     const loops = (() => {
-      const V2 = "?v=3", el = [L1, L2], ok = [false, false]; let kind = "", want = -1;
-      el.forEach((v, i) => {
-        v.addEventListener("playing", () => { if (v.readyState >= 3 || v.currentTime > 0) ok[i] = true; render(cur); });
-        v.addEventListener("timeupdate", () => { if (!ok[i] && v.currentTime > 0.05) { ok[i] = true; render(cur); } });
+      const V2 = "?v=4", el = [L1, L2], seen = [false, false], near = [false, false]; let kind = "";
+      el.forEach((v) => {
+        v.addEventListener("playing", () => v.classList.add("on"));
+        v.addEventListener("canplay", () => play(v));
       });
       function src(k) {
-        if (k === kind) return; kind = k; ok[0] = ok[1] = false;
-        el.forEach((v, i) => { v.src = `video/h${i + 1}-${k}.mp4${V2}`; if (i === 0 || started) v.preload = "auto"; });
+        if (k === kind) return; kind = k;
+        el.forEach((v, i) => { v.classList.remove("on"); v.src = `video/h${i + 1}-${k}.mp4${V2}`; v.preload = near[i] || i === 0 ? "auto" : "none"; });
         L1.poster = (k === "m" ? "img/door/s1-m.webp" : "img/door/s1.webp") + V;
+        L2.poster = (k === "m" ? "img/door/s2-m.webp" : "img/door/s2.webp") + V;
       }
-      function set(i) {                      // i: the hold that is on (0 = shop front, 1 = interior, -1 = none)
-        if (!motion()) i = -1;
-        if (i === want) return; want = i;
-        el.forEach((v, j) => {
-          if (j === i) { v.preload = "auto"; try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); }
-          else setTimeout(() => { if (want !== j) { v.pause(); ok[j] = false; } }, 450);
-        });
+      // start only once it can run (no stall at the start), only on screen, only with motion on
+      function play(v) {
+        const i = el.indexOf(v);
+        if (!motion() || !seen[i] || document.hidden) { if (!v.paused) v.pause(); return; }
+        if (v.readyState < 3) { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } return; }
+        if (v.paused) { const pr = v.play(); if (pr) pr.catch(() => {}); }
       }
+      // one screen ahead: download; on screen: play; off screen: pause
+      const ahead = new IntersectionObserver((es) => es.forEach((e) => { const i = el.indexOf(e.target);
+        if (e.isIntersecting && !near[i]) { near[i] = true; if (motion() && e.target.preload !== "auto") { e.target.preload = "auto"; e.target.load(); } } }), { rootMargin: "100% 0px" });
+      const onScreen = new IntersectionObserver((es) => es.forEach((e) => { seen[el.indexOf(e.target)] = e.isIntersecting; play(e.target); }), { threshold: 0.01 });
+      el.forEach((v) => { ahead.observe(v); onScreen.observe(v); });
       // autoplay refused (low-power mode): the first touch, click or key starts it
-      const kick = () => { const v = el[want]; if (v && v.paused && motion()) { const pr = v.play(); if (pr) pr.catch(() => {}); } };
+      const kick = () => el.forEach(play);
       ["pointerdown", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, kick, { passive: true }));
-      setInterval(() => { const v = el[want]; if (v && v.paused && motion() && !document.hidden) { const pr = v.play(); if (pr) pr.catch(() => {}); } }, 700);
-      return { src, set, on: (i) => ok[i] && want === i, el, state: () => ({ hold: want, t: want > -1 ? +el[want].currentTime.toFixed(2) : null, playing: want > -1 && !el[want].paused && ok[want] }) };
+      document.addEventListener("visibilitychange", kick);
+      return { src, kick, state: () => el.map((v) => ({ t: +v.currentTime.toFixed(2), playing: !v.paused && v.classList.contains("on") })) };
     })();
     window.SimFilm = { loop: loops.state };
-
-    function frameAt(f, kind) {
-      const A = kind === "m" ? M : D, list = atlas[kind];
-      for (let d = 0; d < N; d++) for (const s of [f - d, f + d]) {
-        if (s < 0 || s >= N) continue;
-        const im = list[Math.floor(s / A.per)]; if (im) return { im, j: s % A.per, A };
-      }
-      return null;
-    }
-    function draw(f) {
-      const v = view(), kind = usePhone() && v.vw <= M.tw ? "m" : "d";
-      const key = kind + f + "x" + cv.width; if (key === drawn) return;
-      const hit = frameAt(f, kind) || (kind === "m" ? null : null); if (!hit) return;
-      const { im, j, A } = hit, tx = (j % A.cols) * A.tw, ty = Math.floor(j / A.cols) * FH;
-      const sx = kind === "m" ? clamp(v.x0 - M.x, 0, M.tw - v.vw) : v.x0;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(im, tx + sx, ty + v.y0, v.vw, v.vh, 0, 0, cv.width, cv.height);
-      drawn = key;
-    }
-
-    function progress() {
-      const r = sec.getBoundingClientRect(), total = sec.offsetHeight - stage.offsetHeight;
-      return total > 0 ? clamp((parseFloat(getComputedStyle(stage).top) - r.top) / total) : 0;
-    }
-    function render(p) {
-      const live = motion();
-      // 0-.08 hold on the shop front, .08-.86 the walk in, .84-.94 the interior still, then hold
-      const f = Math.round(clamp((p - 0.08) / 0.78) * (N - 1));
-      if (live) draw(f);
-      const o1 = live ? 1 - smooth(0.06, 0.12, p) : 1, o2 = live ? smooth(0.84, 0.94, p) : 0;
-      s1.style.opacity = o1;
-      cv.style.opacity = live && p > 0.05 ? 1 : 0;
-      s2.style.opacity = o2;
-      // the shop front's loop plays from the moment the page opens; the interior's once the walk-in has arrived
-      loops.set(p < 0.09 ? 0 : p > 0.86 ? 1 : -1);
-      L1.style.opacity = loops.on(0) ? o1 : 0;
-      L2.style.opacity = loops.on(1) ? o2 : 0;
-      const out = live ? smooth(0.02, 0.13, p) : 0;
-      text.style.opacity = poster.style.opacity = 1 - out;
-      text.style.transform = `translateY(${-out * 28}px)`;
-      // opacity only (never visibility on the h1: axe page-has-heading-one); faded-out links leave the tab order
-      text.style.pointerEvents = poster.style.pointerEvents = out > 0.6 ? "none" : "";
-      hint.style.opacity = live ? 1 - smooth(0, 0.05, p) : 0;
-      stage.style.setProperty("--grad", String(1 - out));      // the phone gradient leaves with the words
-    }
-    function tick() {
-      if (raf) return;
-      raf = requestAnimationFrame(function step() {
-        raf = 0;
-        cur += (target - cur) * 0.2; if (Math.abs(target - cur) < 0.0006) cur = target;
-        render(cur);
-        if (cur !== target) tick();
-      });
-    }
-    function onScroll() { target = motion() ? progress() : 0; tick(); }
     function setMode() {
       sec.classList.toggle("is-film", motion());
-      placeStills(); onScroll();
-      if (motion()) (document.readyState === "complete" ? loadAll() : addEventListener("load", loadAll, { once: true }));
+      if (!s2.getAttribute("src")) s2.src = (usePhone() ? "img/door/s2-m.webp" : "img/door/s2.webp") + V;
+      placeStills(); loops.kick();
     }
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", () => { placeStills(); render(cur); });
-    phoneMQ.addEventListener?.("change", () => { started = false; atlas.d = []; atlas.m = []; setMode(); });
+    addEventListener("resize", placeStills);
+    phoneMQ.addEventListener?.("change", () => { s2.src = (usePhone() ? "img/door/s2-m.webp" : "img/door/s2.webp") + V; setMode(); });
     return { setMode };
   })();
 
@@ -243,7 +163,7 @@
         if (p.r.mode === "hang") { li.style.left = left + s.w * (0.5 - p.r.hook) + "px"; li.style.setProperty("--hook", p.r.hook * 100 + "%"); }
       });
       geo = { W, H, R, railY, phone };
-      arrows(); parallax();
+      arrows(); parallax(); if (liveRail) liveRail.sync();
     }
     function parallax() { wallBox.style.transform = `translate3d(${wallX - scroller.scrollLeft * wallK}px,0,0)`; arrows(); }
     function arrows() {
@@ -305,7 +225,7 @@
     function open(i, keepFocus) {
       if (!pieces[i]) return;
       const W = geo.W, H = geo.H, phone = geo.phone, x = pieces[i];
-      focus = i; stage.classList.add("is-focus"); scroller.inert = true; arrows();
+      focus = i; stage.classList.add("is-focus"); scroller.inert = true; arrows(); if (liveRail) liveRail.sync();
       [...list.children].forEach((li, j) => {
         li.classList.toggle("is-picked", j === i);
         if (j === i) {
@@ -343,7 +263,7 @@
     function close(restore = true) {
       if (focus < 0) return;
       const i = focus; focus = -1;
-      reset(); stage.classList.remove("is-focus"); card.hidden = true; scroller.inert = false; arrows();
+      reset(); stage.classList.remove("is-focus"); card.hidden = true; scroller.inert = false; arrows(); if (liveRail) liveRail.sync();
       if (restore) list.children[i]?.querySelector(".piece")?.focus({ preventScroll: true });
     }
     function go(d) {
@@ -380,52 +300,42 @@
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2-wall.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
 
     // ---- the rail lives (2026-12-20): one AI video image-to-video clip of her 11 hanging pieces swaying in a breeze, stabilised,
-    // each piece cut out of it with its own moving alpha (video/rail-live.mp4: colour on top, alpha below, 1920 x 2160).
-    // Each hanging piece gets a canvas over its photo (cell in clip px + place in % of the piece box); visible pieces are
-    // redrawn on every new video frame; the photo stays as the poster, under a pick, with motion off and if autoplay fails.
+    // each piece cut out of it into its own small transparent video (video/rail/<id>.webm, VP9 with alpha, tools/rail_cut.sh).
+    // Each hanging piece gets its video over its photo (place in % of the piece box); the photo stays as the poster, under a
+    // pick, with motion off, and in browsers that cannot show video transparency (Safari and every iPhone browser).
     liveRail = (() => {
-      const CELLS = {"1":[44,34,272,518,-11.818,-1.31,123.636,113.1],"3":[328,34,347,339,-11.744,-2.007,123.488,113.378],"4":[685,34,291,459,-11.915,-1.481,123.83,113.333],"5":[997,34,221,380,-11.732,-1.796,123.464,113.772],"6":[1236,34,331,498,-11.985,-1.364,123.97,113.182],"7":[1576,34,303,420,-11.837,-1.622,123.673,113.514],"8":[103,574,310,498,-12.0,-1.364,124.0,113.182],"9":[490,574,274,439,-11.712,-1.55,123.423,113.437],"10":[846,574,264,506,-11.682,-1.31,123.364,110.48],"11":[1192,574,287,400,-11.588,-1.705,123.176,113.636],"12":[1561,574,250,420,-11.881,-1.622,123.762,113.514]}, LV = "1";
-      const v = document.createElement("video"); let go = false, last = -1, wd = 0, src = false;
-      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "none";
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
-      v.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
-      stage.appendChild(v); v.addEventListener("playing", () => { go = true; });
-      const wc = document.createElement("canvas"), wx = wc.getContext("2d", { willReadFrequently: true });
-      let items = [], inView = false;
+      const CELLS = {"1":[-11.818,-1.31,123.636,113.1],"3":[-11.744,-2.007,123.488,113.378],"4":[-11.915,-1.481,123.83,113.333],"5":[-11.732,-1.796,123.464,113.772],"6":[-11.985,-1.364,123.97,113.182],"7":[-11.837,-1.622,123.673,113.514],"8":[-12.0,-1.364,124.0,113.182],"9":[-11.712,-1.55,123.423,113.437],"10":[-11.682,-1.31,123.364,110.48],"11":[-11.588,-1.705,123.176,113.636],"12":[-11.881,-1.622,123.762,113.514]}, LV = "1";
+      const ua = navigator.userAgent, webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua));
+      const ok = !webkitOnly && !!document.createElement("video").canPlayType('video/webm; codecs="vp09.00.10.08"');
+      let items = [], near = false, inView = false;
       function attach() {
         items = [];
+        if (!ok) return;
         [...list.children].forEach((li, i) => { const p = pieces[i], c = p && CELLS[p.r.id]; if (!c || p.r.mode !== "hang") return;
-          const cv = document.createElement("canvas"); cv.className = "live"; cv.width = c[2]; cv.height = c[3]; cv.setAttribute("aria-hidden", "true");
-          cv.style.cssText = `left:${c[4]}%;top:${c[5]}%;width:${c[6]}%;height:${c[7]}%`;
-          li.querySelector(".piece").appendChild(cv); items.push({ li, cv, cx: cv.getContext("2d"), c, drawn: false }); });
+          const v = document.createElement("video"); v.className = "live"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+          v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1; v.disablePictureInPicture = true;
+          v.preload = near ? "auto" : "none"; v.src = `video/rail/${p.r.id}.webm?v=${LV}`;
+          v.style.cssText = `left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%`;
+          v.addEventListener("playing", () => li.classList.add("is-live"));
+          v.addEventListener("canplay", sync);
+          li.querySelector(".piece").appendChild(v); items.push({ li, v }); });
+        sync();
       }
-      function draw() {
-        for (const it of items) {
-          const r = it.li.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-          if (r.right < sr.left - 40 || r.left > sr.right + 40) continue;
-          const [x, y, w, h] = it.c;
-          if (wc.width < w || wc.height < h * 2) { wc.width = Math.max(wc.width, w); wc.height = Math.max(wc.height, h * 2); }
-          wx.drawImage(v, x, y, w, h, 0, 0, w, h); wx.drawImage(v, x, y + 1080, w, h, 0, h, w, h);
-          const col = wx.getImageData(0, 0, w, h), al = wx.getImageData(0, h, w, h).data, d = col.data;
-          for (let k = 3; k < d.length; k += 4) d[k] = al[k - 3];
-          it.cx.putImageData(col, 0, 0);
-          if (!it.drawn) { it.drawn = true; it.li.classList.add("is-live"); }
-        }
+      // play while the rail is on screen (and nothing is picked), pause otherwise; start each only once it can run
+      function sync() {
+        const want = motion() && inView && focus < 0 && !document.hidden;
+        items.forEach(({ li, v }) => {
+          if (!want) { if (!v.paused) v.pause(); if (focus > -1 || !motion()) li.classList.remove("is-live"); return; }
+          if (v.readyState < 3) { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } return; }
+          if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        });
       }
-      function off() { items.forEach((it) => { it.drawn = false; it.li.classList.remove("is-live"); }); }
-      function tick() {
-        requestAnimationFrame(tick);
-        const want = motion() && inView && focus < 0 && !document.hidden && items.length > 0;
-        if (!want) { if (!v.paused) v.pause(); if (focus > -1 || !motion()) off(); return; }
-        if (!src) { src = true; v.src = `video/rail-live.mp4?v=${LV}`; v.preload = "auto"; }
-        const now = performance.now();
-        if (v.paused && now - wd > 700) { wd = now; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
-        if (!go || v.readyState < 2 || v.videoHeight < 2160) return;
-        if (v.currentTime === last) return; last = v.currentTime; draw();
-      }
-      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { rootMargin: "200px 0px" }).observe(stage);
-      requestAnimationFrame(tick);
-      return { attach, off, state: () => ({ live: items.filter((it) => it.drawn).length, of: items.length, t: +v.currentTime.toFixed(2), playing: !v.paused && go }) };
+      function off() { items.forEach(({ li, v }) => { li.classList.remove("is-live"); if (!v.paused) v.pause(); }); }
+      new IntersectionObserver(([e]) => { if (e.isIntersecting && !near) { near = true; if (motion()) items.forEach(({ v }) => { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } }); } }, { rootMargin: "100% 0px" }).observe(stage);
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.01 }).observe(stage);
+      document.addEventListener("visibilitychange", sync);
+      ["pointerdown", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => { if (inView) sync(); }, { passive: true }));
+      return { attach, off, sync, state: () => ({ live: items.filter((it) => it.li.classList.contains("is-live")).length, of: items.length, t: items[0] ? +items[0].v.currentTime.toFixed(2) : 0, playing: items.some((it) => !it.v.paused) }) };
     })();
     liveRail.attach();
     window.SimRail = { live: liveRail.state };
@@ -454,7 +364,7 @@
 
 // BUILD: raised with version.json on every deploy; an open tab with an older copy reloads itself once
 (function () {
-  const BUILD = 12;
+  const BUILD = 13;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (v.build > BUILD && sessionStorage.getItem("simReload") !== String(v.build)) { sessionStorage.setItem("simReload", String(v.build)); location.reload(); }
   }).catch(() => {});
