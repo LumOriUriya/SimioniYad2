@@ -193,7 +193,7 @@ html[lang="he"] .btn, html[lang="he"] .menu-btn, html[lang="he"] .menu .signin {
 html[data-motion="off"] .door-loop { display: none; }
 /* the rail lives on real footage (scene.js liveRail): each hanging piece's own transparent clip over its photo */
 .piece { position: relative; }
-.piece video.live { position: absolute; max-width: none; pointer-events: none; opacity: 0; transition: opacity .45s ease; filter: drop-shadow(0 14px 14px rgba(70, 45, 20, .2)); }
+.piece video.live { position: absolute; max-width: none; object-fit: fill; pointer-events: none; opacity: 0; transition: opacity .45s ease; filter: drop-shadow(0 14px 14px rgba(70, 45, 20, .2)); }
 .rail-list li.is-live .piece video.live { opacity: 1; }
 .rail-list li.is-live .piece img { opacity: 0; transition: opacity .2s ease .45s; }
 html[data-motion="off"] .piece video.live { display: none; }
