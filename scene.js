@@ -299,8 +299,8 @@
     // the full wall image once the scene is near
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wall.src = "img/door/s2-wall.webp?v=1"; } }, { rootMargin: "600px 0px" }).observe(stage);
 
-    // ---- the rail lives (2026-12-20): one AI video image-to-video clip of her 11 hanging pieces swaying in a breeze, stabilised,
-    // each piece cut out of it into its own small "stacked alpha" H.264 clip (video/rail/<id>.mp4, tools/rail_cut.sh): the
+    // ---- the rail lives (2026-12-20): one clip of her 11 hanging pieces swaying in a breeze, stabilised,
+    // each piece cut out of it into its own small "stacked alpha" H.264 clip (video/rail/<id>.mp4): the
     // colour on top, the alpha matte as greyscale below. One shared WebGL context takes rgb from the top half and alpha from
     // the bottom half and the result is copied into the piece's own canvas, so the sway plays in every browser (Safari and
     // iPhone included, which cannot show WebM transparency). Plain video time, nothing tied to scroll. The photo stays as the

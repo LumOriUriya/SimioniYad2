@@ -1,4 +1,4 @@
-// written by tools/rail_build.py: the pieces in the rail scene (clean full-resolution cut-outs), by zone.
+// the pieces in the rail scene (clean full-resolution cut-outs), by zone.
 // w x hh = the full cut-out (img/rail/<id>.webp), sw x sh = the rail copy (<id>-s.webp); hook = where it meets the rail.
 window.RAIL = [{"id":1,"zone":"rail","mode":"hang","h":0.52,"w":1906,"hh":3961,"hook":0.474,"sw":366,"sh":760},
   {"id":3,"zone":"rail","mode":"hang","h":0.34,"w":834,"hh":887,"hook":0.503,"sw":715,"sh":760},
